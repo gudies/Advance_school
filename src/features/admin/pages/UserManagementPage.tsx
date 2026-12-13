@@ -1,4 +1,4 @@
-import { ACCESS_AREAS } from '../../../constants/access';
+import { ACCESS_AREAS, canManage, isRestricted } from '../../../constants/access';
 import { newId } from '../../../utils/ids';
 import React, { useRef, useState } from 'react';
 import { useAdmin } from '../hooks/useAdmin';
@@ -214,7 +214,9 @@ export default function UserManagementPage() {
     {
       header: 'Actions',
       accessorKey: 'id',
-      cell: (item) => (
+      cell: (item) => currentUser && !canManage(currentUser, item) ? (
+        <span className="text-xs text-slate-400">{item.id === currentUser.id ? 'You' : 'Owner access only'}</span>
+      ) : (
         <div className="flex gap-2">
           <Button variant="ghost" size="icon" onClick={() => handleOpenEditModal(item)} title="Edit User">
             <Edit2 size={16} />
@@ -228,7 +230,7 @@ export default function UserManagementPage() {
           >
             {item.status === 'active' ? <XCircle size={16} /> : <CheckCircle size={16} />}
           </Button>
-          {currentUser?.role === 'super_admin' && item.role !== 'super_admin' && (
+          {item.id !== currentUser?.id && (
             <Button variant="ghost" size="icon" onClick={() => handleDelete(item)} className="text-rose-600" title="Delete Account">
               <Trash2 size={16} />
             </Button>
@@ -309,7 +311,7 @@ export default function UserManagementPage() {
                 label="Institutional Role *"
                 value={role}
                 onChange={(e) => handleRoleChange(e.target.value as UserRole)}
-                options={ROLE_OPTIONS}
+                options={currentUser && isRestricted(currentUser) ? ROLE_OPTIONS.filter((o) => o.value !== 'admin') : ROLE_OPTIONS}
               />
             )}
           </div>

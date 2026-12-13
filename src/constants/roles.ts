@@ -48,6 +48,7 @@ export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
   ],
   admin: [
     { label: 'Dashboard', path: '/dashboard', icon: 'LayoutDashboard' },
+    { label: 'User Management', path: '/admin/users', icon: 'Users' },
     { label: 'Students', path: '/students', icon: 'GraduationCap', children: [
       { label: 'All Students', path: '/students', icon: 'Users' },
       { label: 'Enrollment', path: '/students/enroll', icon: 'UserPlus' },
@@ -106,7 +107,7 @@ const OFFICE_SECTIONS = ['dashboard', 'students', 'staff', 'academics', 'reports
 /** Top-level URL sections each role may open. */
 export const ROLE_SECTIONS: Record<UserRole, string[]> = {
   super_admin: [...OFFICE_SECTIONS, 'admin', 'account'],
-  admin: [...OFFICE_SECTIONS, 'account'],
+  admin: [...OFFICE_SECTIONS, 'admin', 'account'],
   teacher: ['teacher', 'account'],
   parent: ['parent', 'account'],
 };
