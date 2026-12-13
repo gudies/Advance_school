@@ -1,3 +1,4 @@
+import { can } from '../../../constants/access';
 import { isCurrent } from '../../../types/student';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -68,7 +69,7 @@ export default function DashboardPage() {
           <div className="absolute right-0 top-0 w-64 h-64 bg-white/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20"></div>
         </div>
 
-        {(user.role === 'super_admin' || user.role === 'admin') && <FeesAlert />}
+        {(user.role === 'super_admin' || user.role === 'admin') && can(user, 'finance') && <FeesAlert />}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card>

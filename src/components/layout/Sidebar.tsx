@@ -1,3 +1,4 @@
+import { canOpen } from '../../constants/access';
 import { getSettings } from '../../services/settings';
 import { useAuthStore } from '../../stores/authStore';
 import { useUIStore } from '../../stores/uiStore';
@@ -12,7 +13,7 @@ export default function Sidebar() {
 
   if (!user) return null;
 
-  const navItems = ROLE_NAV_ITEMS[user.role] || [];
+  const navItems = (ROLE_NAV_ITEMS[user.role] || []).filter((item) => canOpen(user, item.path));
 
   const renderIcon = (iconName: string) => {
     const IconComponent = (Icons as unknown as Record<string, React.ComponentType<{ size?: number }>>)[iconName];

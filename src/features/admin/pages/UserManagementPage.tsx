@@ -1,3 +1,4 @@
+import { ACCESS_AREAS } from '../../../constants/access';
 import { newId } from '../../../utils/ids';
 import React, { useRef, useState } from 'react';
 import { useAdmin } from '../hooks/useAdmin';
@@ -44,7 +45,7 @@ export default function UserManagementPage() {
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<UserRole>('teacher');
-  const [selectedPermissions, setSelectedPermissions] = useState<Permission[]>([]);
+  const [blocked, setBlocked] = useState<Record<string, boolean>>({});
   // Typed by the owner and kept only while this page is open
   const [startPassword, setStartPassword] = useState('');
   const [saving, setSaving] = useState(false);
@@ -56,7 +57,7 @@ export default function UserManagementPage() {
     setLastName('');
     setEmail('');
     setRole('teacher');
-    setSelectedPermissions(DEFAULT_ROLE_PERMISSIONS['teacher']);
+    setBlocked({});
     setIsModalOpen(true);
   };
 
@@ -66,13 +67,13 @@ export default function UserManagementPage() {
     setLastName(user.lastName);
     setEmail(user.email);
     setRole(user.role);
-    setSelectedPermissions(user.permissions);
+    setBlocked(user.blocked ?? {});
     setIsModalOpen(true);
   };
 
   const handleRoleChange = (selectedRole: UserRole) => {
     setRole(selectedRole);
-    setSelectedPermissions(DEFAULT_ROLE_PERMISSIONS[selectedRole]);
+    setBlocked({});
   };
 
   const handleSaveUser = async (e: React.FormEvent) => {
@@ -104,7 +105,8 @@ export default function UserManagementPage() {
           lastName,
           email: editingUser.email,
           role,
-          permissions: selectedPermissions
+          permissions: DEFAULT_ROLE_PERMISSIONS[role],
+          blocked
         };
         updateUser(updated, currentUser.id, `${currentUser.firstName} ${currentUser.lastName}`);
         addToast({ type: 'success', message: 'User updated successfully!' });
@@ -117,7 +119,8 @@ export default function UserManagementPage() {
           email: email.trim().toLowerCase(),
           role,
           status: 'active',
-          permissions: selectedPermissions
+          permissions: DEFAULT_ROLE_PERMISSIONS[role],
+          blocked
         };
         await createUser(newUser, currentUser.id, `${currentUser.firstName} ${currentUser.lastName}`, startPassword);
         addToast({ type: 'success', message: isCloud ? 'User created. Give them the starting password; they will change it when they first sign in.' : 'User created successfully!' });
@@ -330,6 +333,37 @@ export default function UserManagementPage() {
               A parent sees the children whose guardian email is exactly this address. Set it on each child's record.
             </p>
           )}
+
+          <fieldset className="border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+            <legend className="px-1 text-sm font-semibold">Privileges</legend>
+            {ACCESS_AREAS[role] ? (
+              <>
+                <p className="text-xs text-slate-500 mb-3">Untick anything this person should not use.</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  {ACCESS_AREAS[role]!.map((area) => (
+                    <label key={area.key} className="flex items-center gap-2 text-sm cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={!blocked[area.key]}
+                        onChange={(e) => {
+                          const next = { ...blocked };
+                          if (e.target.checked) delete next[area.key];
+                          else next[area.key] = true;
+                          setBlocked(next);
+                        }}
+                        className="rounded text-primary-600 focus:ring-primary-500"
+                      />
+                      {area.label}
+                    </label>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className="text-xs text-slate-500">
+                {role === 'parent' ? 'Parents can only see their own child, so there is nothing to choose.' : 'The super administrator can use everything.'}
+              </p>
+            )}
+          </fieldset>
 
           <div className="flex justify-end gap-3 border-t border-slate-200 dark:border-slate-800 pt-4">
             <Button variant="secondary" type="button" onClick={() => setIsModalOpen(false)}>

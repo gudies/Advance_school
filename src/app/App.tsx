@@ -16,7 +16,7 @@ import { AnnouncementsPage, MessagingPage, EventsPage } from '../features/commun
 import { ToastContainer } from '../components/feedback/Toast';
 import { ConfirmationModal } from '../components/feedback/ConfirmationModal';
 import { pullAll } from '../services/adapters/firebaseSync';
-import { isCloud, hasSession } from '../services/cloud';
+import { isCloud, hasSession, dbRequest } from '../services/cloud';
 import { useAuthStore } from '../stores/authStore';
 
 export default function App() {
@@ -30,7 +30,12 @@ export default function App() {
     async function performStartupSync() {
       try {
         if (!hasSession()) throw new Error('No session');
-        await pullAll(useAuthStore.getState().user!);
+        const { user, setUser } = useAuthStore.getState();
+        const profile = await dbRequest(`profiles/${user!.id}`);
+        if (!profile || profile.status !== 'active') throw new Error('Access has been withdrawn');
+        const fresh = { ...profile, id: user!.id, permissions: profile.permissions ?? [] };
+        setUser(fresh);
+        await pullAll(fresh);
       } catch (error) {
         console.error('Failed to load school records:', error);
         useAuthStore.getState().logout();

@@ -22,6 +22,8 @@ export interface User {
   lastLogin?: DateString;
   createdAt: DateString;
   permissions: Permission[];
+  /** Areas the owner has switched off for this account. */
+  blocked?: Record<string, boolean>;
   /** Set while the person still has the password they were given. */
   mustChangePassword?: boolean;
 }

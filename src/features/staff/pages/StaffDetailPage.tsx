@@ -1,3 +1,5 @@
+import { can } from '../../../constants/access';
+import { useAuthStore } from '../../../stores/authStore';
 import { Department } from '../../../types/staff';
 import { useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -19,6 +21,8 @@ import { useNotificationStore } from '../../../stores/notificationStore';
 import { useConfirmationStore } from '../../../stores/confirmationStore';
 
 export default function StaffDetailPage() {
+  const viewer = useAuthStore((state) => state.user);
+  const canOpenFinance = !!viewer && can(viewer, 'finance');
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { getStaffById, updateStaff } = useStaff();
@@ -123,9 +127,11 @@ export default function StaffDetailPage() {
           <Button variant="outline" size="sm" onClick={() => navigate('/staff')}>
             <ArrowLeft className="h-4 w-4 mr-2" /> Back
           </Button>
+          {canOpenFinance && (
           <Button variant="outline" size="sm" onClick={() => navigate(`/finance?staff=${staff.id}`)}>
             Payment Records
           </Button>
+          )}
           <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
             <Edit className="h-4 w-4 mr-2" /> Edit Staff
           </Button>

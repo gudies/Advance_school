@@ -1,3 +1,5 @@
+import { can } from '../../../constants/access';
+import { useAuthStore } from '../../../stores/authStore';
 import { feeDebts } from '../../../services/fees';
 import { money } from '../../../types/finance';
 import { useState, useMemo } from 'react';
@@ -26,6 +28,8 @@ import {
 } from 'lucide-react';
 
 export default function StudentDetailPage() {
+  const viewer = useAuthStore((state) => state.user);
+  const canOpenFinance = !!viewer && can(viewer, 'finance');
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { getStudentById, updateAdmissionStatus, updateStudent } = useStudents();
@@ -99,9 +103,11 @@ export default function StudentDetailPage() {
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back
           </Button>
+          {canOpenFinance && (
           <Button variant="outline" size="sm" onClick={() => navigate(`/finance?student=${student.id}`)}>
             Fee Records
           </Button>
+          )}
           <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
             <Pencil className="h-4 w-4 mr-2" />
             Edit

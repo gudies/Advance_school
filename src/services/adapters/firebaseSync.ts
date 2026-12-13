@@ -79,7 +79,7 @@ const toRows = (data: Data): Row[] =>
 /** Staff read the lists their role allows. */
 async function readAsStaff(user: User): Promise<Row[][]> {
   return Promise.all(COLLECTIONS.map(async (key) => {
-    if (user.role === 'teacher' && OFFICE_ONLY.includes(key)) return [];
+    if ((user.role === 'teacher' || user.blocked?.finance) && OFFICE_ONLY.includes(key)) return [];
     if (user.role !== 'super_admin') {
       if (key === 'advance_activity_logs') return [];
       // Everyone else may list accounts by role, which leaves out the owner's
