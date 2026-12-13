@@ -72,6 +72,13 @@ export function useAdmin() {
     refreshUsers();
   }, [usersAdapter, logActivity, refreshUsers]);
 
+  /** Removes the person's profile, which is what gives their login access. */
+  const deleteUser = useCallback((target: User, actorId: string, actorName: string) => {
+    usersAdapter.delete(target.id);
+    logActivity(actorId, actorName, 'DELETE_USER', `Deleted user ${target.firstName} ${target.lastName} (${target.role})`);
+    refreshUsers();
+  }, [usersAdapter, logActivity, refreshUsers]);
+
   const toggleUserStatus = useCallback((userId: string, currentStatus: User['status'], actorId: string, actorName: string) => {
     const nextStatus: User['status'] = currentStatus === 'active' ? 'inactive' : 'active';
     const existing = usersAdapter.getById(userId);
@@ -129,6 +136,7 @@ export function useAdmin() {
     createUser,
     updateUser,
     toggleUserStatus,
+    deleteUser,
     saveSettings,
     approveLeave,
     rejectLeave,

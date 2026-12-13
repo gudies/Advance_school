@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { useAdmin } from '../hooks/useAdmin';
 import { useAuthStore } from '../../../stores/authStore';
+import { useConfirmationStore } from '../../../stores/confirmationStore';
 import { useNotificationStore } from '../../../stores/notificationStore';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { Card, CardBody } from '../../../components/ui/Card';
@@ -12,7 +13,7 @@ import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
 import { isCloud } from '../../../services/cloud';
 import { User, UserRole, Permission } from '../../../types/auth';
-import { UserPlus, Edit2, ShieldAlert, CheckCircle, XCircle } from 'lucide-react';
+import { UserPlus, Edit2, ShieldAlert, CheckCircle, XCircle, Trash2 } from 'lucide-react';
 
 // There is exactly one super admin (the owner), so that role cannot be handed out
 const ROLE_OPTIONS = [
@@ -39,7 +40,8 @@ const DEFAULT_ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
 };
 
 export default function UserManagementPage() {
-  const { users, createUser, updateUser, toggleUserStatus } = useAdmin();
+  const { users, createUser, updateUser, toggleUserStatus, deleteUser } = useAdmin();
+  const askConfirm = useConfirmationStore((state) => state.askConfirm);
   const { user: currentUser } = useAuthStore();
   const addToast = useNotificationStore((state) => state.addToast);
 
@@ -156,6 +158,20 @@ export default function UserManagementPage() {
     });
   };
 
+  const handleDelete = (target: User) => {
+    if (!currentUser) return;
+    askConfirm({
+      title: 'Delete this account?',
+      message: `${target.firstName} ${target.lastName} (${target.email}) will be removed and can no longer use the portal. This cannot be undone. The email stays registered until its login is also deleted in the Firebase console.`,
+      confirmLabel: 'Delete',
+      type: 'danger',
+      onConfirm: () => {
+        deleteUser(target, currentUser.id, `${currentUser.firstName} ${currentUser.lastName}`);
+        addToast({ type: 'success', message: 'Account deleted.' });
+      },
+    });
+  };
+
   const columns: Column<User>[] = [
     {
       header: 'Name',
@@ -224,6 +240,11 @@ export default function UserManagementPage() {
           >
             {item.status === 'active' ? <XCircle size={16} /> : <CheckCircle size={16} />}
           </Button>
+          {currentUser?.role === 'super_admin' && item.role !== 'super_admin' && (
+            <Button variant="ghost" size="icon" onClick={() => handleDelete(item)} className="text-rose-600" title="Delete Account">
+              <Trash2 size={16} />
+            </Button>
+          )}
         </div>
       )
     }
