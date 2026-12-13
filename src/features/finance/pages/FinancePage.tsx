@@ -38,6 +38,7 @@ export default function FinancePage() {
   const [tab, setTab] = useState(params.get('staff') ? 'staff' : 'fees');
   const [selected, setSelected] = useState(params.get('student') ?? '');
   const [classFilter, setClassFilter] = useState('all');
+  const [owingOnly, setOwingOnly] = useState(params.get('owing') === '1');
   const [feeRows, setFeeRows] = useState(() => fees.getAll());
   const [payRows, setPayRows] = useState(() => pay.getAll());
   const [form, setForm] = useState<Form>(null);
@@ -182,7 +183,11 @@ export default function FinancePage() {
                 <Button variant="primary" onClick={() => open('fee', selected)}>Record Fee Payment</Button>
               </div>
             </div>
-            <DataTable data={accounts} columns={accountColumns} searchKey="name" searchPlaceholder="Search student..." />
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={owingOnly} onChange={(e) => setOwingOnly(e.target.checked)} />
+              Show only students owing fees
+            </label>
+            <DataTable key={String(owingOnly)} data={owingOnly ? accounts.filter((a) => a.balance > 0) : accounts} columns={accountColumns} printTitle={owingOnly ? 'Students owing fees' : 'School fee balances'} searchKey="name" searchPlaceholder="Search student..." />
             {chosen && (
               <Card>
                 <CardHeader>

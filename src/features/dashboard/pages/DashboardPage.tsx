@@ -10,6 +10,8 @@ import { LocalStorageAdapter } from '../../../services/adapters/localStorageAdap
 import { ActivityLog } from '../../admin/hooks/useAdmin';
 import { Student, Staff, CLASS_LEVELS } from '../../../types';
 
+import { FeesAlert } from '../../finance/FeesAlert';
+
 const COLORS = ['var(--color-primary-500)', 'var(--color-success-500)'];
 
 export default function DashboardPage() {
@@ -61,6 +63,8 @@ export default function DashboardPage() {
           {/* Subtle geometric overlay decoration */}
           <div className="absolute right-0 top-0 w-64 h-64 bg-white/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20"></div>
         </div>
+
+        {(user.role === 'super_admin' || user.role === 'admin') && <FeesAlert />}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card>

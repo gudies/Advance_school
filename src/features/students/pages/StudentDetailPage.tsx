@@ -1,3 +1,5 @@
+import { feeDebts } from '../../../services/fees';
+import { money } from '../../../types/finance';
 import { useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useStudents } from '../hooks/useStudents';
@@ -80,6 +82,8 @@ export default function StudentDetailPage() {
     { id: 'attendance', label: 'Attendance', icon: <Calendar className="h-4 w-4" /> },
   ];
 
+  const owed = feeDebts().get(student.id);
+
   return (
     <PageWrapper
       title={`${student.firstName} ${student.lastName}`}
@@ -115,6 +119,11 @@ export default function StudentDetailPage() {
         </div>
       }
     >
+      {owed !== undefined && (
+        <div role="alert" className="mb-6 p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 font-semibold">
+          Fees owing: {money(owed)}
+        </div>
+      )}
       <div className="grid grid-3 gap-6">
         {/* Left Side: Summary Card */}
         <div className="md:col-span-1 space-y-6">

@@ -1,3 +1,5 @@
+import { feeDebts } from '../../../services/fees';
+import { money } from '../../../types/finance';
 import { classOptions } from '../../../services/settings';
 import { useState, useMemo } from 'react';
 import { useStudents } from '../hooks/useStudents';
@@ -55,6 +57,8 @@ export default function StudentListPage() {
     });
   };
 
+  const debts = feeDebts();
+
   // Table Columns
   const columns: Column<Student>[] = [
     {
@@ -76,6 +80,7 @@ export default function StudentListPage() {
               {item.firstName} {item.lastName}
             </p>
             <p className="text-xs text-secondary font-light mt-0.5">{item.gender}</p>
+            {debts.has(item.id) && <Badge variant="danger">Owes {money(debts.get(item.id)!)}</Badge>}
           </div>
         </div>
       ),
