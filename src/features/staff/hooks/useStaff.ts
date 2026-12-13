@@ -1,3 +1,4 @@
+import { nextNumber } from '../../../utils/ids';
 import { useState, useCallback, useMemo } from 'react';
 import { LocalStorageAdapter } from '../../../services/adapters/localStorageAdapter';
 import { Staff } from '../../../types';
@@ -15,8 +16,7 @@ export function useStaff() {
   }, [adapter]);
 
   const registerStaff = useCallback((staffData: Omit<Staff, 'id' | 'staffId' | 'status' | 'dateOfEmployment'>) => {
-    const nextIdNum = adapter.count() + 1;
-    const staffId = `STF-${String(nextIdNum).padStart(3, '0')}`;
+    const staffId = `STF-${nextNumber(adapter.getAll().map((s) => s.staffId), 'STF-')}`;
     const newStaff: Staff = {
       ...staffData,
       id: `stf_${crypto.randomUUID()}`,

@@ -1,3 +1,5 @@
+import { newId } from '../../../utils/ids';
+import { currentPeriod } from '../../../services/grades';
 import { classOptions, defaultClass } from '../../../services/settings';
 import React, { useState } from 'react';
 import { useAcademics } from '../hooks/useAcademics';
@@ -60,20 +62,22 @@ export default function AssessmentsPage() {
     e.preventDefault();
     if (!user) return;
 
-    if (!title || !maxScore || !date) {
+    if (!title || !(Number(maxScore) > 0) || !date) {
       addToast({ type: 'error', message: 'Please fill in all required fields.' });
       return;
     }
 
     const newAssess: Assessment = {
-      id: `assess_${Math.random().toString(36).substring(7)}`,
+      id: newId('assess'),
       title,
       classLevel,
       subject,
       type,
       maxScore: Number(maxScore),
       date,
-      teacherId: user.id
+      teacherId: user.id,
+      term: currentPeriod().term,
+      academicYear: currentPeriod().year
     };
 
     createAssessment(newAssess);

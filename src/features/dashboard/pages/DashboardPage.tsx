@@ -1,3 +1,4 @@
+import { isCurrent } from '../../../types/student';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../../stores/authStore';
@@ -23,12 +24,15 @@ export default function DashboardPage() {
   const logs = useMemo(() => new LocalStorageAdapter<ActivityLog>('advance_activity_logs').getAll()
     .sort((a, b) => b.timestamp.localeCompare(a.timestamp)).slice(0, 5), []);
 
+  // Applicants and rejected applications are not pupils
+  const onRoll = students.filter((s) => isCurrent(s.status));
+
   const classData = CLASS_LEVELS
-    .map((level) => ({ name: level, students: students.filter((s) => s.classLevel === level).length }))
+    .map((level) => ({ name: level, students: onRoll.filter((s) => s.classLevel === level).length }))
     .filter((c) => c.students > 0);
   const genderData = [
-    { name: 'Female', value: students.filter((s) => s.gender === 'Female').length },
-    { name: 'Male', value: students.filter((s) => s.gender === 'Male').length },
+    { name: 'Female', value: onRoll.filter((s) => s.gender === 'Female').length },
+    { name: 'Male', value: onRoll.filter((s) => s.gender === 'Male').length },
   ];
   const applications = students.filter((s) => s.status === 'applied' || s.status === 'under_review').length;
 
@@ -74,8 +78,8 @@ export default function DashboardPage() {
               </div>
               <div>
                 <p className="text-xs text-secondary font-medium uppercase tracking-wider">Total Students</p>
-                <h3 className="text-2xl font-bold font-heading">{students.length}</h3>
-                <p className="text-[10px] text-secondary font-light mt-0.5">All student records</p>
+                <h3 className="text-2xl font-bold font-heading">{onRoll.length}</h3>
+                <p className="text-[10px] text-secondary font-light mt-0.5">On the school roll</p>
               </div>
             </CardBody>
           </Card>

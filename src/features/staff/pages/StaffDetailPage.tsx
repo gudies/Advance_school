@@ -1,3 +1,4 @@
+import { Department } from '../../../types/staff';
 import { useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useStaff } from '../hooks/useStaff';
@@ -170,7 +171,7 @@ export default function StaffDetailPage() {
                 </div>
                 <div>
                   <p className="text-xs text-secondary font-medium uppercase tracking-wider mb-1">Department</p>
-                  <p className="text-sm text-slate-800 dark:text-slate-200">{staff.departmentId}</p>
+                  <p className="text-sm text-slate-800 dark:text-slate-200">{new LocalStorageAdapter<Department>('advance_departments').getById(staff.departmentId)?.name ?? 'Not assigned'}</p>
                 </div>
                 <div>
                   <p className="text-xs text-secondary font-medium uppercase tracking-wider mb-1">Employment Date</p>

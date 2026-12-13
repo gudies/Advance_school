@@ -1,3 +1,4 @@
+import { gradeFor } from '../../../../services/grades';
 import { useState, useMemo } from 'react';
 import { useAuthStore } from '../../../../stores/authStore';
 import { useParent } from '../hooks/useParent';
@@ -16,7 +17,8 @@ export default function ParentDashboardPage() {
   const parentEmail = user?.email || 'parent@camiedbehills.edu.gh';
   
   const { children, getAttendanceForChild, getResultsForChild } = useParent(parentEmail);
-  const { announcements } = useCommunication();
+  const { announcements: allNotices } = useCommunication();
+  const announcements = allNotices.filter((a) => a.target === 'all' || a.target === 'parents');
   
   const [selectedChildId, setSelectedChildId] = useState<string>(() => {
     return children.length > 0 ? children[0].id : '';
@@ -28,33 +30,20 @@ export default function ParentDashboardPage() {
 
   // Calculate stats for the selected child
   const stats = useMemo(() => {
-    if (!activeChild) return { attendanceRate: 100, averageGrade: 'N/A' };
-    
-    // Attendance
+    if (!activeChild) return { attendanceRate: null, averageGrade: 'N/A' };
+
     const att = getAttendanceForChild(activeChild.id);
     const presentCount = att.filter(a => a.status === 'present' || a.status === 'late').length;
-    const attendanceRate = att.length > 0 ? Math.round((presentCount / att.length) * 100) : 100;
+    const attendanceRate = att.length > 0 ? Math.round((presentCount / att.length) * 100) : null;
 
-    // Results
-    const res = getResultsForChild(activeChild.id);
-    const examResults = res.filter(r => r.type === 'end_of_term');
-    const averageScore = examResults.length > 0 
-      ? Math.round(examResults.reduce((acc, r) => acc + r.score, 0) / examResults.length)
-      : null;
-
+    const exams = getResultsForChild(activeChild.id).filter(r => r.type === 'end_of_term');
     let averageGrade = 'N/A';
-    if (averageScore !== null) {
-      if (averageScore >= 80) averageGrade = '1 (Excellent)';
-      else if (averageScore >= 70) averageGrade = '2 (Very Good)';
-      else if (averageScore >= 60) averageGrade = '3 (Good)';
-      else if (averageScore >= 50) averageGrade = '4 (Pass)';
-      else averageGrade = '9 (Fail)';
+    if (exams.length > 0) {
+      const { grade, remark } = gradeFor(Math.round(exams.reduce((acc, r) => acc + r.percent, 0) / exams.length));
+      averageGrade = `${grade} (${remark})`;
     }
 
-    return {
-      attendanceRate,
-      averageGrade
-    };
+    return { attendanceRate, averageGrade };
   }, [activeChild, getAttendanceForChild, getResultsForChild]);
 
   const debts = feeDebts();
@@ -130,7 +119,7 @@ export default function ParentDashboardPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <StatCard
                 title="Attendance Rate"
-                value={`${stats.attendanceRate}%`}
+                value={stats.attendanceRate === null ? 'No records' : `${stats.attendanceRate}%`}
                 icon={<Calendar className="text-emerald-500" />}
                 description="Target benchmark threshold (90%+)"
               />

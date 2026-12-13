@@ -5,15 +5,13 @@ import { PageWrapper } from '../../../../components/layout/PageWrapper';
 import { Card, CardHeader, CardTitle, CardBody } from '../../../../components/ui/Card';
 import { Badge } from '../../../../components/ui/Badge';
 import { DataTable, Column } from '../../../../components/data-display/DataTable';
-import { FileDown, Award, Percent } from 'lucide-react';
-import { useNotificationStore } from '../../../../stores/notificationStore';
+import { Award, Percent } from 'lucide-react';
 
 export default function ChildPerformancePage() {
   const { user } = useAuthStore();
   const parentEmail = user?.email || 'parent@camiedbehills.edu.gh';
   
   const { children, getResultsForChild } = useParent(parentEmail);
-  const addToast = useNotificationStore((state) => state.addToast);
   
   const [selectedChildId, setSelectedChildId] = useState<string>(() => {
     return children.length > 0 ? children[0].id : '';
@@ -28,18 +26,13 @@ export default function ChildPerformancePage() {
     return getResultsForChild(activeChild.id);
   }, [activeChild, getResultsForChild]);
 
-  const handleDownloadReport = () => {
-    addToast({ type: 'info', message: 'Downloading full academic report card...' });
-    setTimeout(() => {
-      addToast({ type: 'success', message: 'Report card PDF downloaded successfully!' });
-    }, 1500);
-  };
-
 interface ChildPerformanceRecord {
   id: string;
   assessmentId: string;
   studentId: string;
   score: number;
+  maxScore: number;
+  percent: number;
   comments?: string;
   assessmentName: string;
   subject: string;
@@ -73,7 +66,7 @@ interface ChildPerformanceRecord {
       header: 'Score Achieved',
       accessorKey: 'score',
       sortable: true,
-      cell: (item) => <span className="font-bold">{item.score} / 100</span>
+      cell: (item) => <span className="font-bold">{item.score} / {item.maxScore}</span>
     },
     {
       header: 'Grade Point',
@@ -135,12 +128,7 @@ interface ChildPerformanceRecord {
                     <Award className="text-primary-500" size={18} />
                     Grades & Assessment Results
                   </CardTitle>
-                  <button
-                    onClick={handleDownloadReport}
-                    className="px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all shadow-sm shadow-primary-600/15"
-                  >
-                    <FileDown size={14} /> Download PDF Report Card
-                  </button>
+                  
                 </CardHeader>
                 <CardBody>
                   <DataTable
@@ -166,18 +154,13 @@ interface ChildPerformanceRecord {
                   <div className="text-center p-6 bg-slate-50 dark:bg-slate-900 rounded-xl">
                     <div className="text-5xl font-black text-primary-600 mb-2 font-heading">
                       {results.length > 0
-                        ? Math.round(results.reduce((acc, r) => acc + r.score, 0) / results.length)
+                        ? Math.round(results.reduce((acc, r) => acc + r.percent, 0) / results.length)
                         : 0}%
                     </div>
                     <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">Cumulative Subject Average</div>
                   </div>
 
-                  <div className="space-y-3">
-                    <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Teacher Guidance & Remarks</h4>
-                    <div className="p-3 bg-indigo-50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/30 rounded-lg text-xs leading-relaxed text-slate-600 dark:text-slate-400 font-light">
-                      Akua has demonstrated exceptional understanding in mathematics and sciences this term. Continuous focus on homework will maintain these outstanding levels. Keep up the good work!
-                    </div>
-                  </div>
+
                 </CardBody>
               </Card>
             </div>

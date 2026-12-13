@@ -12,6 +12,8 @@ export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   helperText?: string;
   options: SelectOption[];
   placeholder?: string;
+  /** Lets the placeholder be chosen again, e.g. "All" on a filter. */
+  clearable?: boolean;
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
@@ -24,6 +26,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
       options,
       placeholder = 'Select an option',
       disabled,
+      clearable,
       ...props
     },
     ref
@@ -47,7 +50,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             {...(props.value !== undefined ? {} : { defaultValue: "" })}
             {...props}
           >
-            <option value="" disabled>
+            <option value="" disabled={!clearable}>
               {placeholder}
             </option>
             {options.map((opt) => (

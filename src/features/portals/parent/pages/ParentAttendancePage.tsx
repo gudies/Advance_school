@@ -31,7 +31,7 @@ export default function ParentAttendancePage() {
 
   const stats = useMemo(() => {
     if (childAttendance.length === 0) {
-      return { total: 0, present: 0, absent: 0, late: 0, rate: 100 };
+      return { total: 0, present: 0, absent: 0, late: 0, rate: null };
     }
     const total = childAttendance.length;
     const present = childAttendance.filter(a => a.status === 'present').length;
@@ -107,7 +107,7 @@ export default function ParentAttendancePage() {
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-6 mb-8">
             <StatCard
               title="Attendance Rate"
-              value={`${stats.rate}%`}
+              value={stats.rate === null ? 'No records' : `${stats.rate}%`}
               icon={<CheckCircle className="text-success-500" />}
               className="bg-success-50/10"
             />

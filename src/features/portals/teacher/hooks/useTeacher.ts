@@ -1,3 +1,4 @@
+import { isCloud } from '../../../../services/cloud';
 import { isCurrent } from '../../../../types/student';
 import { useCallback, useMemo } from 'react';
 import { LocalStorageAdapter } from '../../../../services/adapters/localStorageAdapter';
@@ -28,6 +29,8 @@ export function useTeacher(teacherEmail: string) {
 
   // Mock timetable for teacher
   const timetable = useMemo<TimetableEntry[]>(() => {
+    // There is no timetable editor yet; the sample week belongs to the demo only
+    if (isCloud) return [];
     return [
       { id: 't1', day: 'Monday', time: '08:30 - 09:30', subject: 'Mathematics', classLevel: 'Grade 7', room: 'Grade 7 Room' },
       { id: 't2', day: 'Monday', time: '10:00 - 11:00', subject: 'Mathematics', classLevel: 'Grade 8', room: 'Grade 8 Room' },

@@ -3,7 +3,7 @@ import { Printable } from '../../../components/data-display/Printable';
 import { isCurrent } from '../../../types/student';
 import { getSettings, classOptions, defaultClass } from '../../../services/settings';
 import { useState, useMemo, useRef } from 'react';
-import { useAcademics } from '../hooks/useAcademics';
+import { reportCardFor } from '../hooks/useAcademics';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { Card, CardBody } from '../../../components/ui/Card';
 import { Button } from '../../../components/ui/Button';
@@ -17,7 +17,6 @@ import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 
 export default function ReportCardsPage() {
-  const { generateReportCard } = useAcademics();
   const addToast = useNotificationStore((state) => state.addToast);
   const printAreaRef = useRef<HTMLDivElement>(null);
 
@@ -46,10 +45,7 @@ export default function ReportCardsPage() {
       .filter((s) => s.classLevel === classLevel && isCurrent(s.status));
   }, [classLevel]);
 
-  const reportCard = useMemo(() => {
-    if (!selectedStudentId) return null;
-    return generateReportCard(selectedStudentId, term, getSettings().academicYear);
-  }, [generateReportCard, selectedStudentId, term]);
+  const reportCard = selectedStudentId ? reportCardFor(selectedStudentId, term) : null;
 
   const { sorted, th } = useSort(reportCard?.results ?? [], {
     subject: (r) => r.subject,
@@ -223,7 +219,7 @@ export default function ReportCardsPage() {
                   </div>
                   <div className="p-4 border border-slate-200 rounded-xl space-y-1">
                     <span className="text-slate-400 text-xs font-semibold">Term Attendance</span>
-                    <p className="text-xl font-bold text-slate-800 font-heading">{reportCard.attendanceSummary.daysPresent} / {reportCard.attendanceSummary.totalDays} Days</p>
+                    <p className="text-xl font-bold text-slate-800 font-heading">{reportCard.attendanceSummary.totalDays ? `${reportCard.attendanceSummary.daysPresent} / ${reportCard.attendanceSummary.totalDays} Days` : 'Not recorded'}</p>
                   </div>
                 </div>
 

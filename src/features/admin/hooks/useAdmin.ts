@@ -1,3 +1,4 @@
+import { newId } from '../../../utils/ids';
 import { useState, useCallback, useMemo } from 'react';
 import { LocalStorageAdapter } from '../../../services/adapters/localStorageAdapter';
 import { getSettings, SchoolSettings } from '../../../services/settings';
@@ -43,7 +44,7 @@ export function useAdmin() {
 
   const logActivity = useCallback((userId: string, userName: string, action: string, details: string) => {
     const newLog: ActivityLog = {
-      id: `log_${Math.random().toString(36).substring(7)}`,
+      id: newId('log'),
       userId,
       userName,
       action,

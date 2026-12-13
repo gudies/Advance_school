@@ -186,6 +186,7 @@ export default function AdmissionsPage() {
               value={pipelineFilter}
               onChange={(e) => setPipelineFilter(e.target.value as AdmissionStatus | 'all')}
               options={[
+                { value: 'all', label: 'All Application Stages' },
                 { value: 'applied', label: 'Applied' },
                 { value: 'under_review', label: 'Under Review' },
                 { value: 'accepted', label: 'Accepted' },

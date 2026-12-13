@@ -49,6 +49,7 @@ export default function StaffAttendancePage() {
   });
 
   const handleDateChange = (date: string) => {
+    if (!date) return; // the box was cleared
     setSelectedDate(date);
     const targetDate = new Date(date).toISOString().split('T')[0];
     const existing = adapter.getWhere(a => a.date.startsWith(targetDate));
@@ -85,10 +86,11 @@ export default function StaffAttendancePage() {
     // Delete existing for this date to prevent duplicates
     const targetDate = new Date(selectedDate).toISOString().split('T')[0];
     const existing = adapter.getWhere(a => a.date.startsWith(targetDate));
-    existing.forEach(e => adapter.delete(e.id));
+    const onDuty = new Set(activeStaff.map((s) => s.id));
+    existing.filter((e) => onDuty.has(e.staffId)).forEach(e => adapter.delete(e.id));
 
     // Save all new records
-    Object.values(attendanceRecords).forEach(record => {
+    Object.values(attendanceRecords).filter((r) => onDuty.has(r.staffId!)).forEach(record => {
       adapter.create(record as Omit<StaffAttendance, 'id'>);
     });
 
@@ -101,9 +103,9 @@ export default function StaffAttendancePage() {
 
   // Stats
   const activeStaff = staffList.filter(s => s.status === 'active');
-  const presentCount = Object.values(attendanceRecords).filter(r => r.status === 'present').length;
-  const absentCount = Object.values(attendanceRecords).filter(r => r.status === 'absent').length;
-  const lateCount = Object.values(attendanceRecords).filter(r => r.status === 'late').length;
+  const presentCount = activeStaff.filter((s) => attendanceRecords[s.id]?.status === 'present').length;
+  const absentCount = activeStaff.filter((s) => attendanceRecords[s.id]?.status === 'absent').length;
+  const lateCount = activeStaff.filter((s) => attendanceRecords[s.id]?.status === 'late').length;
 
   const { sorted, th } = useSort(activeStaff, {
     name: (s) => `${s.firstName} ${s.lastName}`,

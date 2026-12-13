@@ -34,6 +34,11 @@ export default function EventsPage() {
       return;
     }
 
+    if (endDate < startDate) {
+      addToast({ type: 'error', message: 'The end date cannot be before the start date.' });
+      return;
+    }
+
     createEvent({
       title,
       description,

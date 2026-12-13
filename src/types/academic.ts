@@ -43,6 +43,8 @@ export interface Assessment {
   maxScore: number;
   date: DateString;
   teacherId: ID;
+  term?: Term;
+  academicYear?: string;
 }
 
 export interface ExamResult {

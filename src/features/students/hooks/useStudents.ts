@@ -1,6 +1,12 @@
+import { nextNumber } from '../../../utils/ids';
 import { useState, useCallback, useMemo } from 'react';
 import { LocalStorageAdapter } from '../../../services/adapters/localStorageAdapter';
 import { Student, AdmissionStatus, Status } from '../../../types';
+
+const newStudentId = (all: Student[]) => {
+  const prefix = `ADV-${new Date().getFullYear()}-`;
+  return prefix + nextNumber(all.map((s) => s.studentId), prefix);
+};
 
 export function useStudents() {
   const adapter = useMemo(() => new LocalStorageAdapter<Student>('advance_students'), []);
@@ -15,8 +21,7 @@ export function useStudents() {
   }, [adapter]);
 
   const enrollStudent = useCallback((studentData: Omit<Student, 'id' | 'studentId' | 'status' | 'admissionDate'>) => {
-    const nextIdNum = adapter.count() + 1;
-    const studentId = `ADV-2025-${String(nextIdNum).padStart(3, '0')}`;
+    const studentId = newStudentId(adapter.getAll());
     const newStudent: Student = {
       ...studentData,
       id: `stu_${crypto.randomUUID()}`,
@@ -32,8 +37,7 @@ export function useStudents() {
   }, [adapter, refresh]);
 
   const createAdmissionApplication = useCallback((studentData: Omit<Student, 'id' | 'studentId' | 'status' | 'admissionDate'>) => {
-    const nextIdNum = adapter.count() + 1;
-    const studentId = `ADV-APP-${String(nextIdNum).padStart(3, '0')}`;
+    const studentId = `ADV-APP-${nextNumber(adapter.getAll().map((s) => s.studentId), 'ADV-APP-')}`;
     const newStudent: Student = {
       ...studentData,
       id: `stu_${crypto.randomUUID()}`,
@@ -67,8 +71,7 @@ export function useStudents() {
     const updates: Partial<Student> = { status };
     // If transitioning to enrolled, generate official studentId
     if (status === 'enrolled' && student.studentId.startsWith('ADV-APP')) {
-      const nextIdNum = adapter.getAll().filter(s => s.status === 'enrolled').length + 1;
-      updates.studentId = `ADV-2025-${String(nextIdNum).padStart(3, '0')}`;
+      updates.studentId = newStudentId(adapter.getAll());
       updates.admissionDate = new Date().toISOString();
     }
 

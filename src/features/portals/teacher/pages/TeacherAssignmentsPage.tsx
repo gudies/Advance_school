@@ -1,3 +1,7 @@
+import { classOptions, defaultClass } from '../../../../services/settings';
+import { SUBJECTS } from '../../../../services/grades';
+import { Student, isCurrent } from '../../../../types/student';
+import { newId } from '../../../../utils/ids';
 import { isCloud } from '../../../../services/cloud';
 import { useState, useMemo } from 'react';
 import { PageWrapper } from '../../../../components/layout/PageWrapper';
@@ -12,7 +16,7 @@ import { EmptyState } from '../../../../components/data-display/EmptyState';
 import { StatCard } from '../../../../components/data-display/StatCard';
 import { LocalStorageAdapter } from '../../../../services/adapters/localStorageAdapter';
 import { useNotificationStore } from '../../../../stores/notificationStore';
-import { PenTool, Plus, BookOpen, Clock, Users } from 'lucide-react';
+import { PenTool, Plus, BookOpen, Clock } from 'lucide-react';
 
 interface Assignment {
   id: string;
@@ -79,7 +83,7 @@ export default function TeacherAssignmentsPage() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [subject, setSubject] = useState('Mathematics');
-  const [classLevel, setClassLevel] = useState('Grade 7');
+  const [classLevel, setClassLevel] = useState<string>(defaultClass);
   const [dueDate, setDueDate] = useState('');
 
   const refreshAssignments = () => {
@@ -91,14 +95,14 @@ export default function TeacherAssignmentsPage() {
     if (!title.trim()) return;
 
     const newAsg: Assignment = {
-      id: `asg_${Math.random().toString(36).substring(7)}`,
+      id: newId('asg'),
       title,
       description,
       subject,
       classLevel,
       dueDate,
       submissionsCount: 0,
-      totalStudents: classLevel === 'Grade 7' ? 12 : classLevel === 'Grade 8' ? 10 : 11,
+      totalStudents: new LocalStorageAdapter<Student>('advance_students').getWhere((p) => p.classLevel === classLevel && isCurrent(p.status)).length,
       status: 'active'
     };
 
@@ -131,11 +135,9 @@ export default function TeacherAssignmentsPage() {
   const stats = useMemo(() => {
     const active = assignments.filter(a => a.status === 'active').length;
     const closed = assignments.filter(a => a.status === 'closed').length;
-    const totalSubmissions = assignments.reduce((sum, a) => sum + a.submissionsCount, 0);
     return {
       active,
       closed,
-      totalSubmissions,
       total: assignments.length
     };
   }, [assignments]);
@@ -167,19 +169,6 @@ export default function TeacherAssignmentsPage() {
           <div className="text-[10px] text-slate-400 capitalize">Class Level: {row.classLevel}</div>
         </div>
       )
-    },
-    {
-      header: 'Submissions',
-      accessorKey: 'submissionsCount',
-      cell: (row) => {
-        const pct = Math.round((row.submissionsCount / row.totalStudents) * 100);
-        return (
-          <div>
-            <span className="font-bold text-slate-900 dark:text-white">{row.submissionsCount}/{row.totalStudents}</span>
-            <span className="text-[10px] text-slate-500 ml-1">({pct}%)</span>
-          </div>
-        );
-      }
     },
     {
       header: 'Due Date',
@@ -216,23 +205,18 @@ export default function TeacherAssignmentsPage() {
   return (
     <PageWrapper
       title="Homework Assignments"
-      subtitle="Publish assignments, monitor student submissions rates, and manage timelines."
+      subtitle="Publish assignments, and manage due dates."
       breadcrumbs={[
         { label: 'Teacher Portal', path: '/teacher' },
         { label: 'Assignments' }
       ]}
     >
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
         <StatCard
           title="Active Assignments"
           value={stats.active}
           icon={<Clock className="text-success-500" />}
-        />
-        <StatCard
-          title="Total Submissions"
-          value={stats.totalSubmissions}
-          icon={<Users className="text-primary-500" />}
         />
         <StatCard
           title="Closed Inactive"
@@ -288,21 +272,13 @@ export default function TeacherAssignmentsPage() {
               label="Subject"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              options={[
-                { value: 'Mathematics', label: 'Mathematics' },
-                { value: 'ICT & Technology', label: 'ICT & Technology' },
-                { value: 'General Sciences', label: 'General Sciences' }
-              ]}
+              options={SUBJECTS.map((v) => ({ value: v, label: v }))}
             />
             <Select
               label="Class Level"
               value={classLevel}
               onChange={(e) => setClassLevel(e.target.value)}
-              options={[
-                { value: 'Grade 7', label: 'Grade 7' },
-                { value: 'Grade 8', label: 'Grade 8' },
-                { value: 'Grade 9', label: 'Grade 9' }
-              ]}
+              options={classOptions()}
             />
           </div>
           <Input

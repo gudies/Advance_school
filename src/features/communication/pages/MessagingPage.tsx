@@ -18,7 +18,8 @@ export default function MessagingPage() {
   const { user } = useAuthStore();
   const currentUserId = user?.id || 'usr_super';
   
-  const { conversations, messages, sendMessage, startConversation } = useCommunication();
+  const { conversations: allConversations, messages, sendMessage, startConversation } = useCommunication();
+  const conversations = allConversations.filter((c) => c.participants.some((p) => p.id === currentUserId));
   const addToast = useNotificationStore((state) => state.addToast);
 
   const [activeConvId, setActiveConvId] = useState<string>(() => {
@@ -33,7 +34,7 @@ export default function MessagingPage() {
 
   const usersList = useMemo(() => {
     const adapter = new LocalStorageAdapter<User>('advance_users');
-    return visibleUsers(adapter.getAll()).filter((u: User) => u.id !== currentUserId);
+    return visibleUsers(adapter.getAll()).filter((u: User) => u.id !== currentUserId && u.role !== 'parent' && u.status === 'active');
   }, [currentUserId]);
 
   const activeConv = useMemo(() => {
@@ -100,7 +101,7 @@ export default function MessagingPage() {
   return (
     <PageWrapper
       title="Direct Messages"
-      subtitle="Exchange messages in real time with administrators, parents, and teachers."
+      subtitle="Messages between school staff. New messages show when you reload the page."
       breadcrumbs={breadcrumbs}
     >
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[calc(100vh-230px)]">

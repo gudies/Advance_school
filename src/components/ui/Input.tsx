@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -9,7 +9,8 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className = '', label, error, leftIcon, rightIcon, id, onFocus, onBlur, ...props }, ref) => {
-    const inputId = id || Math.random().toString(36).substring(7);
+    const generatedId = useId();
+    const inputId = id || generatedId;
     const [isFocused, setIsFocused] = useState(false);
     
     return (

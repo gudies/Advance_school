@@ -1,3 +1,4 @@
+import { isCurrent } from '../../../types/student';
 import { classOptions } from '../../../services/settings';
 import { useState, useMemo } from 'react';
 import { useStudents } from '../../students/hooks/useStudents';
@@ -29,7 +30,7 @@ export default function AcademicAttendancePage() {
 
   // Daily Roster for the selected date
   const dailyRoster = useMemo(() => {
-    return students.map(student => {
+    return students.filter((s) => isCurrent(s.status)).map(student => {
       // Find today's attendance
       const record = attendanceList.find(a => a.studentId === student.id && a.date === selectedDate);
       return {
@@ -63,7 +64,7 @@ export default function AcademicAttendancePage() {
     const unrecorded = dailyRoster.filter(r => r.status === 'unrecorded').length;
 
     const recordedCount = present + late + absent + excused;
-    const attendanceRate = recordedCount > 0 ? ((present + late) / recordedCount) * 100 : 100;
+    const attendanceRate = recordedCount > 0 ? ((present + late) / recordedCount) * 100 : null;
 
     return {
       activeStudents,
@@ -72,7 +73,7 @@ export default function AcademicAttendancePage() {
       absent,
       excused,
       unrecorded,
-      attendanceRate: attendanceRate.toFixed(1) + '%'
+      attendanceRate: attendanceRate === null ? 'No records' : attendanceRate.toFixed(1) + '%'
     };
   }, [dailyRoster]);
 

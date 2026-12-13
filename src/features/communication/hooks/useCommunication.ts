@@ -1,3 +1,4 @@
+import { newId } from '../../../utils/ids';
 import { useState, useCallback, useMemo } from 'react';
 import { LocalStorageAdapter } from '../../../services/adapters/localStorageAdapter';
 import { isCloud } from '../../../services/cloud';
@@ -133,7 +134,7 @@ export function useCommunication() {
   const createAnnouncement = useCallback((ann: Omit<Announcement, 'id' | 'publishDate'>) => {
     const newAnn: Announcement = {
       ...ann,
-      id: `ann_${Math.random().toString(36).substring(7)}`,
+      id: newId('ann'),
       publishDate: new Date().toISOString()
     };
     announcementAdapter.create(newAnn);
@@ -143,7 +144,7 @@ export function useCommunication() {
   const createEvent = useCallback((evt: Omit<SchoolEvent, 'id'>) => {
     const newEvt: SchoolEvent = {
       ...evt,
-      id: `evt_${Math.random().toString(36).substring(7)}`
+      id: newId('evt')
     };
     eventAdapter.create(newEvt);
     refreshEvents();
@@ -151,7 +152,7 @@ export function useCommunication() {
 
   const sendMessage = useCallback((conversationId: string, senderId: string, content: string) => {
     const newMsg: Message = {
-      id: `msg_${Math.random().toString(36).substring(7)}`,
+      id: newId('msg'),
       conversationId,
       senderId,
       content,
@@ -183,9 +184,9 @@ export function useCommunication() {
 
     if (existing) return existing.id;
 
-    const newId = `conv_${Math.random().toString(36).substring(7)}`;
+    const conversationId = newId('conv');
     const newConv: Conversation = {
-      id: newId,
+      id: conversationId,
       participants: [
         { id: senderId, name: senderName, role: senderRole },
         { id: receiverId, name: receiverName, role: receiverRole }
@@ -196,14 +197,17 @@ export function useCommunication() {
     };
     conversationAdapter.create(newConv);
     refreshConversations();
-    return newId;
+    return conversationId;
   }, [conversationAdapter, refreshConversations]);
 
+  const newestFirst = <T,>(list: T[], date: (item: T) => string | undefined) =>
+    [...list].sort((a, b) => (date(b) ?? '').localeCompare(date(a) ?? ''));
+
   return {
-    announcements,
-    conversations,
-    messages,
-    events,
+    announcements: newestFirst(announcements, (a) => a.publishDate),
+    conversations: newestFirst(conversations, (c) => c.lastMessageTimestamp),
+    messages: [...messages].sort((a, b) => a.timestamp.localeCompare(b.timestamp)),
+    events: [...events].sort((a, b) => a.startDate.localeCompare(b.startDate)),
     createAnnouncement,
     createEvent,
     sendMessage,

@@ -15,7 +15,10 @@ import { AnnouncementPriority, AnnouncementTarget } from '../../../types/communi
 
 export default function AnnouncementsPage() {
   const { user } = useAuthStore();
-  const { announcements, createAnnouncement } = useCommunication();
+  const { announcements: allNotices, createAnnouncement } = useCommunication();
+  const announcements = user?.role === 'parent'
+    ? allNotices.filter((a) => a.target === 'all' || a.target === 'parents')
+    : allNotices;
   const addToast = useNotificationStore((state) => state.addToast);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -24,7 +27,7 @@ export default function AnnouncementsPage() {
   const [priority, setPriority] = useState<AnnouncementPriority>('normal');
   const [target, setTarget] = useState<AnnouncementTarget>('all');
 
-  const canPost = user?.role === 'super_admin' || user?.role === 'admin' || user?.role === 'teacher';
+  const canPost = user?.role === 'super_admin' || user?.role === 'admin';
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

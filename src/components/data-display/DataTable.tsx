@@ -80,11 +80,13 @@ export function DataTable<T>({
 
   // Pagination
   const totalPages = Math.ceil(filteredData.length / pageSize) || 1;
+  // Deleting or filtering rows must not leave the user on an empty page
+  const page = Math.min(currentPage, totalPages);
   const paginatedData = React.useMemo(() => {
     if (showAll) return filteredData;
-    const start = (currentPage - 1) * pageSize;
+    const start = (page - 1) * pageSize;
     return filteredData.slice(start, start + pageSize);
-  }, [filteredData, currentPage, pageSize, showAll]);
+  }, [filteredData, page, pageSize, showAll]);
 
   return (
     <div className="flex flex-col space-y-4">
@@ -158,33 +160,33 @@ export function DataTable<T>({
       {totalPages > 1 && (
         <div className="flex items-center justify-between px-2">
           <div className="text-xs text-slate-500">
-            Showing {(currentPage - 1) * pageSize + 1} to {Math.min(currentPage * pageSize, filteredData.length)} of {filteredData.length} entries
+            Showing {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, filteredData.length)} of {filteredData.length} entries
           </div>
           <div className="flex items-center space-x-1.5">
             <Button
               variant="outline"
               size="sm"
               onClick={() => setCurrentPage(1)}
-              disabled={currentPage === 1}
+              disabled={page === 1}
             >
               <ChevronsLeft className="h-4 w-4" />
             </Button>
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setCurrentPage(currentPage - 1)}
-              disabled={currentPage === 1}
+              onClick={() => setCurrentPage(page - 1)}
+              disabled={page === 1}
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <span className="text-xs font-semibold px-3 text-slate-700 dark:text-slate-300">
-              Page {currentPage} of {totalPages}
+              Page {page} of {totalPages}
             </span>
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setCurrentPage(currentPage + 1)}
-              disabled={currentPage === totalPages}
+              onClick={() => setCurrentPage(page + 1)}
+              disabled={page === totalPages}
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -192,7 +194,7 @@ export function DataTable<T>({
               variant="outline"
               size="sm"
               onClick={() => setCurrentPage(totalPages)}
-              disabled={currentPage === totalPages}
+              disabled={page === totalPages}
             >
               <ChevronsRight className="h-4 w-4" />
             </Button>

@@ -47,17 +47,19 @@ export default function StudentListPage() {
     });
   }, [students, searchQuery, classFilter, statusFilter]);
 
+  const debts = feeDebts();
+
   const handleDelete = (id: string) => {
     askConfirm({
       title: 'Remove Student Record',
-      message: 'Are you sure you want to permanently delete this student record? This action is irreversible.',
+      message: debts.has(id)
+        ? `This pupil still owes ${money(debts.get(id)!)}. Deleting removes them from the fee lists and totals. This cannot be undone.`
+        : 'Are you sure you want to permanently delete this student record? Their fee history will drop out of the fee lists. This action is irreversible.',
       confirmLabel: 'Delete',
       type: 'danger',
       onConfirm: () => deleteStudent(id)
     });
   };
-
-  const debts = feeDebts();
 
   // Table Columns
   const columns: Column<Student>[] = [
@@ -171,7 +173,7 @@ export default function StudentListPage() {
             
             <Select
               label="Class Level"
-              placeholder="All Levels"
+              placeholder="All Levels" clearable
               value={classFilter}
               onChange={(e) => setClassFilter(e.target.value)}
               options={classOptions()}
@@ -179,7 +181,7 @@ export default function StudentListPage() {
 
             <Select
               label="Status"
-              placeholder="All Statuses"
+              placeholder="All Statuses" clearable
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               options={[

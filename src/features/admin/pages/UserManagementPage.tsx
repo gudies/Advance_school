@@ -1,3 +1,4 @@
+import { newId } from '../../../utils/ids';
 import React, { useRef, useState } from 'react';
 import { useAdmin } from '../hooks/useAdmin';
 import { useAuthStore } from '../../../stores/authStore';
@@ -13,23 +14,13 @@ import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
 import { isCloud } from '../../../services/cloud';
 import { User, UserRole, Permission } from '../../../types/auth';
-import { UserPlus, Edit2, ShieldAlert, CheckCircle, XCircle, Trash2 } from 'lucide-react';
+import { UserPlus, Edit2, CheckCircle, XCircle, Trash2 } from 'lucide-react';
 
 // There is exactly one super admin (the owner), so that role cannot be handed out
 const ROLE_OPTIONS = [
   { value: 'admin', label: 'Admin' },
   { value: 'teacher', label: 'Teacher' },
   { value: 'parent', label: 'Parent' }
-];
-
-const ALL_PERMISSIONS: { value: Permission; label: string }[] = [
-  { value: 'manage_users', label: 'Manage Users' },
-  { value: 'manage_students', label: 'Manage Students' },
-  { value: 'manage_staff', label: 'Manage Staff' },
-  { value: 'manage_academics', label: 'Manage Academic Data' },
-  { value: 'view_reports', label: 'View Academic Reports' },
-  { value: 'view_own_child', label: 'View Own Child Details' },
-  { value: 'enter_grades', label: 'Enter Academic Grades' },
 ];
 
 const DEFAULT_ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
@@ -84,12 +75,6 @@ export default function UserManagementPage() {
     setSelectedPermissions(DEFAULT_ROLE_PERMISSIONS[selectedRole]);
   };
 
-  const handleTogglePermission = (perm: Permission) => {
-    setSelectedPermissions((prev) => 
-      prev.includes(perm) ? prev.filter((p) => p !== perm) : [...prev, perm]
-    );
-  };
-
   const handleSaveUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUser || busy.current) return;
@@ -126,7 +111,7 @@ export default function UserManagementPage() {
       } else {
         // Create User
         const newUser: Omit<User, 'createdAt'> = {
-          id: `usr_${Math.random().toString(36).substring(7)}`,
+          id: newId('usr'),
           firstName,
           lastName,
           email: email.trim().toLowerCase(),
@@ -259,7 +244,7 @@ export default function UserManagementPage() {
   return (
     <PageWrapper 
       title="User Accounts Management" 
-      subtitle="Configure system login credentials, assign institutional roles, and audit security permissions."
+      subtitle="Configure system login credentials, and choose each person's role."
       breadcrumbs={breadcrumbs}
       action={
         <Button variant="primary" onClick={handleOpenCreateModal} leftIcon={<UserPlus size={18} />}>
@@ -283,7 +268,7 @@ export default function UserManagementPage() {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingUser ? 'Edit User Credentials & Roles' : 'Register New User Account'}
+        title={editingUser ? 'Edit User' : 'Register New User Account'}
         size="lg"
       >
         <form onSubmit={handleSaveUser} className="space-y-6">
@@ -345,41 +330,6 @@ export default function UserManagementPage() {
               A parent sees the children whose guardian email is exactly this address. Set it on each child's record.
             </p>
           )}
-
-          {/* Granular Permissions Mapping */}
-          <div className="border border-slate-200 dark:border-slate-800 rounded-xl p-4 bg-slate-50/50 dark:bg-slate-800/10">
-            <div className="flex items-center gap-2 mb-3">
-              <ShieldAlert className="text-amber-500 h-5 w-5" />
-              <h4 className="font-semibold text-slate-900 dark:text-white text-sm font-heading">
-                Granular Security Permissions
-              </h4>
-            </div>
-            <p className="text-xs text-slate-500 mb-4">
-              Permissions are initialized with default settings based on the selected role, but can be customized for this specific user.
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {ALL_PERMISSIONS.map((perm) => (
-                <label 
-                  key={perm.value} 
-                  className={`flex items-start gap-3 p-3 rounded-lg border text-sm cursor-pointer transition-all duration-200 ${
-                    selectedPermissions.includes(perm.value)
-                      ? 'border-primary-500 bg-primary-50/30 dark:bg-primary-950/10 text-primary-700 dark:text-primary-300'
-                      : 'border-slate-200 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-800/30'
-                  }`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedPermissions.includes(perm.value)}
-                    onChange={() => handleTogglePermission(perm.value)}
-                    className="mt-0.5 rounded text-primary-600 focus:ring-primary-500"
-                  />
-                  <div>
-                    <span className="font-medium">{perm.label}</span>
-                  </div>
-                </label>
-              ))}
-            </div>
-          </div>
 
           <div className="flex justify-end gap-3 border-t border-slate-200 dark:border-slate-800 pt-4">
             <Button variant="secondary" type="button" onClick={() => setIsModalOpen(false)}>

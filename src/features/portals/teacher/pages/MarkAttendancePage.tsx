@@ -91,7 +91,7 @@ export default function MarkAttendancePage() {
   };
 
   const attendanceSummary = useMemo(() => {
-    const values = Object.values(entries);
+    const values = students.map((s) => entries[s.id] ?? { status: 'present' });
     const total = values.length;
     const present = values.filter(v => v.status === 'present').length;
     const absent = values.filter(v => v.status === 'absent').length;
@@ -99,7 +99,7 @@ export default function MarkAttendancePage() {
     const excused = values.filter(v => v.status === 'excused').length;
 
     return { total, present, absent, late, excused };
-  }, [entries]);
+  }, [entries, students]);
 
   const breadcrumbs = [
     { label: 'Teacher Portal', path: '/teacher' },
@@ -145,6 +145,7 @@ export default function MarkAttendancePage() {
             value={selectedDate}
             onChange={(e) => {
               const dateVal = e.target.value;
+              if (!dateVal) return;
               setSelectedDate(dateVal);
               const existing = getClassAttendanceForDate(selectedClass, dateVal);
               const initialEntries: Record<string, { status: AttendanceRecord['status']; notes: string }> = {};

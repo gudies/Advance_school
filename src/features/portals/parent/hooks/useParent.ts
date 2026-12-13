@@ -1,7 +1,8 @@
+import { gradeFor, percentOf } from '../../../../services/grades';
 import { useState, useCallback, useMemo } from 'react';
 import { LocalStorageAdapter } from '../../../../services/adapters/localStorageAdapter';
 import { Student, AttendanceRecord } from '../../../../types/student';
-import { ExamResult, Assessment, GHANA_GRADING_SCALE } from '../../../../types/academic';
+import { ExamResult, Assessment } from '../../../../types/academic';
 
 export function useParent(parentEmail: string) {
   const studentAdapter = useMemo(() => new LocalStorageAdapter<Student>('advance_students'), []);
@@ -34,14 +35,18 @@ export function useParent(parentEmail: string) {
       .filter((r) => r.studentId === childId)
       .map((r) => {
         const assess = allAssessments.find((a) => a.id === r.assessmentId);
-        const scale = GHANA_GRADING_SCALE.find((s) => r.score >= s.minScore && r.score <= s.maxScore);
+        const maxScore = assess?.maxScore || 100;
+        const percent = percentOf(r.score, maxScore);
+        const scale = gradeFor(percent);
         return {
           ...r,
           assessmentName: assess ? assess.title : 'Unknown Assessment',
           subject: assess ? assess.subject : 'General',
           type: assess ? assess.type : 'class_test',
-          grade: scale ? scale.grade : '9',
-          remark: r.comments || (scale ? scale.remark : 'Fail')
+          maxScore,
+          percent,
+          grade: scale.grade,
+          remark: r.comments || scale.remark
         };
       });
   }, [resultAdapter, assessmentAdapter]);

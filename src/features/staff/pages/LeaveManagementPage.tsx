@@ -1,3 +1,4 @@
+import { useAuthStore } from '../../../stores/authStore';
 import { Staff } from '../../../types/staff';
 import { isCloud } from '../../../services/cloud';
 import { useState, useMemo } from 'react';
@@ -73,7 +74,7 @@ export default function LeaveManagementPage() {
   const handleAction = (id: string, status: 'approved' | 'rejected') => {
     adapter.update(id, {
       status,
-      reviewedBy: 'super_admin',
+      reviewedBy: useAuthStore.getState().user?.id,
       reviewedOn: new Date().toISOString().split('T')[0],
       comments: status === 'approved' ? 'Request approved by Administration.' : 'Request declined. Please contact HR.'
     });

@@ -147,7 +147,7 @@ export default function StaffListPage() {
 
             <Select
               label="Role"
-              placeholder="All Roles"
+              placeholder="All Roles" clearable
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
               options={[
@@ -159,6 +159,8 @@ export default function StaffListPage() {
                 { value: 'security', label: 'Security' },
                 { value: 'cleaner', label: 'Cleaner' },
                 { value: 'driver', label: 'Driver' },
+                { value: 'cook', label: 'Cook' },
+                { value: 'admin_staff', label: 'Admin Staff' },
               ]}
             />
           </CardBody>

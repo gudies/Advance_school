@@ -1,3 +1,5 @@
+import { LocalStorageAdapter } from '../../../services/adapters/localStorageAdapter';
+import { Department } from '../../../types/staff';
 import React, { useState } from 'react';
 import { useStaff } from '../hooks/useStaff';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
@@ -12,7 +14,7 @@ import { StaffRole } from '../../../types';
 
 export default function StaffRegisterPage() {
   const navigate = useNavigate();
-  const { registerStaff } = useStaff();
+  const { staffList, registerStaff } = useStaff();
   const addToast = useNotificationStore(state => state.addToast);
 
   const [formData, setFormData] = useState({
@@ -22,7 +24,9 @@ export default function StaffRegisterPage() {
     phone: '',
     role: 'teacher' as StaffRole,
     qualification: '',
+    departmentId: '',
   });
+  const departments = new LocalStorageAdapter<Department>('advance_departments').getAll();
 
   const handleInputChange = (field: string, value: string | number) => {
     setFormData(prev => ({
@@ -38,14 +42,20 @@ export default function StaffRegisterPage() {
       return;
     }
 
+    const email = formData.email.trim().toLowerCase();
+    if (staffList.some((s) => s.email.toLowerCase() === email)) {
+      addToast({ type: 'error', title: 'Already registered', message: 'A staff member with this email already exists.' });
+      return;
+    }
+
     try {
       registerStaff({
         firstName: formData.firstName,
         lastName: formData.lastName,
-        email: formData.email,
+        email,
         phone: formData.phone,
         role: formData.role,
-        departmentId: 'dept_001', // default assigned department
+        departmentId: formData.departmentId,
         qualification: formData.qualification
       });
 
@@ -123,14 +133,25 @@ export default function StaffRegisterPage() {
                   onChange={(e) => handleInputChange('role', e.target.value)}
                   placeholder="Select Staff Role"
                   options={[
-                    { value: 'teacher', label: 'Teacher' },
-                    { value: 'head_teacher', label: 'Head Teacher' },
-                    { value: 'accountant', label: 'Accountant' },
-                    { value: 'secretary', label: 'Secretary' },
-                    { value: 'librarian', label: 'Librarian' },
-                    { value: 'security', label: 'Security' },
-                    { value: 'cleaner', label: 'Cleaner' },
+                { value: 'teacher', label: 'Teacher' },
+                { value: 'head_teacher', label: 'Head Teacher' },
+                { value: 'accountant', label: 'Accountant' },
+                { value: 'secretary', label: 'Secretary' },
+                { value: 'librarian', label: 'Librarian' },
+                { value: 'security', label: 'Security' },
+                { value: 'cleaner', label: 'Cleaner' },
+                { value: 'driver', label: 'Driver' },
+                { value: 'cook', label: 'Cook' },
+                { value: 'admin_staff', label: 'Admin Staff' },
                   ]}
+                />
+                <Select
+                  label="Department"
+                  value={formData.departmentId}
+                  onChange={(e) => handleInputChange('departmentId', e.target.value)}
+                  placeholder={departments.length ? 'No department' : 'No departments set up yet'}
+                  clearable
+                  options={departments.map((d) => ({ value: d.id, label: d.name }))}
                 />
                 <Input
                   label="Qualification"

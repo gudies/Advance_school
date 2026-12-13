@@ -51,6 +51,7 @@ export default function ActivityLogPage() {
           UPDATE_USER: 'primary',
           ACTIVATE_USER: 'success',
           DEACTIVATE_USER: 'neutral',
+          DELETE_USER: 'danger',
           UPDATE_SETTINGS: 'warning',
           APPROVE_LEAVE: 'success',
           REJECT_LEAVE: 'danger'

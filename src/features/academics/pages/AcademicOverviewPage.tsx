@@ -1,18 +1,36 @@
+import { gradebook } from '../hooks/useAcademics';
+import { SUBJECTS } from '../../../services/grades';
+import { classOptions } from '../../../services/settings';
+import { ClassLevel } from '../../../types/common';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { Card, CardHeader, CardTitle, CardBody } from '../../../components/ui/Card';
 import { StatCard } from '../../../components/data-display/StatCard';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { BookOpen, GraduationCap, Award, Percent } from 'lucide-react';
 
-const CLASS_AVERAGES = [
-  { class: 'Grade 1', average: 78 },
-  { class: 'Grade 3', average: 72 },
-  { class: 'Grade 6', average: 75 },
-  { class: 'Grade 7', average: 68 },
-  { class: 'Grade 8', average: 64 },
-];
+const average = (list: number[]) => Math.round((list.reduce((a, b) => a + b, 0) / list.length) * 10) / 10;
+
+/** This term's totals for every pupil and subject that has marks. */
+function marks() {
+  return classOptions().flatMap(({ value }) =>
+    SUBJECTS.flatMap((subject) =>
+      gradebook(value as ClassLevel, subject)
+        .filter((row) => row.hasResult)
+        .map((row) => ({ classLevel: value as string, subject, total: row.totalScore }))
+    )
+  );
+}
 
 export default function AcademicOverviewPage() {
+  const rows = marks();
+  const classAverages = classOptions()
+    .map(({ value }) => ({ class: value as string, totals: rows.filter((r) => r.classLevel === value).map((r) => r.total) }))
+    .filter((c) => c.totals.length > 0)
+    .map((c) => ({ class: c.class, average: average(c.totals) }));
+  const best = [...classAverages].sort((a, b) => b.average - a.average)[0];
+  const passRate = rows.length ? `${Math.round((rows.filter((r) => r.total >= 50).length / rows.length) * 1000) / 10}%` : 'No marks';
+  const subjectCount = new Set(rows.map((r) => r.subject)).size;
+
   const breadcrumbs = [
     { label: 'Dashboard', path: '/dashboard' },
     { label: 'Academics' },
@@ -28,43 +46,21 @@ export default function AcademicOverviewPage() {
       <div className="space-y-6">
         {/* KPI Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <StatCard
-            title="School Passing Rate"
-            value="92.4%"
-            icon={<Percent className="text-emerald-500" />}
-            trend={{ value: '1.2%', type: 'up' }}
-            description="Target passing threshold (50%+)"
-          />
-          <StatCard
-            title="Average Exam Grade"
-            value="71.8 / 100"
-            icon={<Award className="text-primary-500" />}
-            trend={{ value: '0.8%', type: 'up' }}
-            description="Across all grades"
-          />
-          <StatCard
-            title="Active Subjects Billed"
-            value="14 Subjects"
-            icon={<BookOpen className="text-slate-500" />}
-            description="Aligned to WAEC syllabus"
-          />
-          <StatCard
-            title="Top Performing Class"
-            value="Grade 1"
-            icon={<GraduationCap className="text-amber-500" />}
-            description="With a 78.4 average score"
-          />
+          <StatCard title="School Passing Rate" value={passRate} icon={<Percent />} description="Subject totals of 50% or more" />
+          <StatCard title="Average Score" value={rows.length ? `${average(rows.map((r) => r.total))} / 100` : 'No marks'} icon={<Award />} description="This term, all classes" />
+          <StatCard title="Subjects Marked" value={`${subjectCount} of ${SUBJECTS.length}`} icon={<BookOpen />} description="With marks this term" />
+          <StatCard title="Top Performing Class" value={best?.class ?? 'No marks'} icon={<GraduationCap />} description={best ? `${best.average} average score` : 'Enter marks to compare classes'} />
         </div>
 
         {/* Averages Chart */}
         <Card>
           <CardHeader>
-            <CardTitle>Average Exam Scores by Class Level</CardTitle>
+            <CardTitle>Average Scores by Class Level (this term)</CardTitle>
           </CardHeader>
           <CardBody>
             <div className="h-80 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={CLASS_AVERAGES} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                <BarChart data={classAverages} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-slate-200 dark:stroke-slate-800" />
                   <XAxis dataKey="class" className="text-xs text-slate-500" />
                   <YAxis className="text-xs text-slate-500" domain={[0, 100]} />

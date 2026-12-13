@@ -37,7 +37,8 @@ export default function Sidebar() {
       {/* Nav links */}
       <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1 scrollbar-hide">
         {navItems.map((item: NavItem) => {
-          const isActive = location.pathname.startsWith(item.path);
+          // '/teacher' must not light up on every teacher page
+          const isActive = item.children ? location.pathname.startsWith(item.path) : location.pathname === item.path;
           
           return (
             <div key={item.path}>

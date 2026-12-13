@@ -1,3 +1,5 @@
+import { LocalStorageAdapter } from '../../../../services/adapters/localStorageAdapter';
+import { Department } from '../../../../types/staff';
 import { Printable } from '../../../../components/data-display/Printable';
 import { useSort } from '../../../../hooks/useSort';
 import { useMemo } from 'react';
@@ -47,7 +49,7 @@ export default function TeacherDashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <StatCard
             title="Total Assigned Students"
-            value={totalStudents || 12}
+            value={totalStudents}
             icon={<Users className="text-primary-500" />}
             description="Across Grade 7, Grade 8 & Grade 9 classes"
           />
@@ -59,7 +61,7 @@ export default function TeacherDashboardPage() {
           />
           <StatCard
             title="Assigned Department"
-            value={teacher?.departmentId === 'dept_001' ? 'Languages & Math' : 'General'}
+            value={new LocalStorageAdapter<Department>('advance_departments').getById(teacher?.departmentId ?? '')?.name ?? 'Not assigned'}
             icon={<GraduationCap className="text-amber-500" />}
             description="Linked to academic hierarchy"
           />

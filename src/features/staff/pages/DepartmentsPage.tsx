@@ -1,3 +1,4 @@
+import { newId } from '../../../utils/ids';
 import { isCloud } from '../../../services/cloud';
 import { useState, useMemo } from 'react';
 import { useStaff } from '../hooks/useStaff';
@@ -54,7 +55,7 @@ export default function DepartmentsPage() {
     if (!name.trim()) return;
 
     const newDept: Department = {
-      id: `dept_${Math.random().toString(36).substring(7)}`,
+      id: newId('dept'),
       name,
       headId: headId || undefined,
       description
