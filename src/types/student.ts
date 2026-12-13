@@ -53,3 +53,6 @@ export interface AttendanceRecord {
   checkInTime?: string;
   notes?: string;
 }
+
+/** On the school roll: newly enrolled pupils count the same as active ones. */
+export const isCurrent = (status: string) => status === 'active' || status === 'enrolled';

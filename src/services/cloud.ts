@@ -79,9 +79,14 @@ async function token(): Promise<Session> {
 
 export const sessionUid = () => readSession()?.uid;
 
-export async function dbRequest(path: string, method = 'GET', body?: unknown) {
+export async function dbRequest(path: string, method = 'GET', body?: unknown, query?: { orderBy: string; equalTo: string }) {
   const { idToken } = await token();
-  const response = await fetch(`${DB_URL}/${path}.json?auth=${idToken}`, {
+  const params = new URLSearchParams({ auth: idToken });
+  if (query) {
+    params.set('orderBy', JSON.stringify(query.orderBy));
+    params.set('equalTo', JSON.stringify(query.equalTo));
+  }
+  const response = await fetch(`${DB_URL}/${path}.json?${params}`, {
     method,
     body: body === undefined ? undefined : JSON.stringify(body),
   });

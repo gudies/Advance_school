@@ -65,16 +65,7 @@ export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
     { label: 'Dashboard', path: '/parent', icon: 'LayoutDashboard' },
     { label: 'Performance', path: '/parent/performance', icon: 'TrendingUp' },
     { label: 'Attendance', path: '/parent/attendance', icon: 'CalendarCheck' },
-    { label: 'Messages', path: '/parent/messages', icon: 'MessageSquare' },
     { label: 'Announcements', path: '/parent/announcements', icon: 'Megaphone' },
-  ],
-  student: [
-    { label: 'Dashboard', path: '/student', icon: 'LayoutDashboard' },
-    { label: 'My Results', path: '/student/results', icon: 'Award' },
-    { label: 'Assignments', path: '/student/assignments', icon: 'PenTool' },
-    { label: 'Timetable', path: '/student/timetable', icon: 'Clock' },
-    { label: 'Attendance', path: '/student/attendance', icon: 'CalendarCheck' },
-    { label: 'Announcements', path: '/student/announcements', icon: 'Megaphone' },
   ],
 };
 
@@ -83,7 +74,6 @@ export const ROLE_HOME: Record<UserRole, string> = {
   admin: '/dashboard',
   teacher: '/teacher',
   parent: '/parent',
-  student: '/student',
 };
 
 const OFFICE_SECTIONS = ['dashboard', 'students', 'staff', 'academics', 'reports', 'communication'];
@@ -94,7 +84,6 @@ export const ROLE_SECTIONS: Record<UserRole, string[]> = {
   admin: OFFICE_SECTIONS,
   teacher: ['teacher'],
   parent: ['parent'],
-  student: ['student'],
 };
 
 export const ROLE_LABELS: Record<UserRole, string> = {
@@ -102,7 +91,6 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   admin: 'Administrator',
   teacher: 'Teacher',
   parent: 'Parent',
-  student: 'Student',
 };
 
 export const ROLE_COLORS: Record<UserRole, string> = {
@@ -110,5 +98,4 @@ export const ROLE_COLORS: Record<UserRole, string> = {
   admin: 'var(--color-primary-500)',
   teacher: 'var(--color-accent-500)',
   parent: 'var(--color-info-500)',
-  student: 'var(--color-warning-500)',
 };

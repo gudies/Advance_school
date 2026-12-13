@@ -5,7 +5,6 @@ export type AnnouncementTarget =
   | 'admin' 
   | 'teachers' 
   | 'parents' 
-  | 'students' 
   | 'specific_class';
 
 export type AnnouncementPriority = 'low' | 'normal' | 'high' | 'urgent';

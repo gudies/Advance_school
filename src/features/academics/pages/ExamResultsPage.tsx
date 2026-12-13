@@ -1,3 +1,5 @@
+import { isCurrent } from '../../../types/student';
+import { getSettings, classOptions, defaultClass } from '../../../services/settings';
 import { useState, useMemo } from 'react';
 import { useAcademics } from '../hooks/useAcademics';
 import { useAuthStore } from '../../../stores/authStore';
@@ -7,7 +9,7 @@ import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
 import { Badge } from '../../../components/ui/Badge';
-import { ClassLevel, Term, CLASS_LEVELS, TERMS, ACADEMIC_YEAR } from '../../../types/common';
+import { ClassLevel, Term, TERMS } from '../../../types/common';
 import { Subject, Assessment, ExamResult } from '../../../types/academic';
 import { useNotificationStore } from '../../../stores/notificationStore';
 import { LocalStorageAdapter } from '../../../services/adapters/localStorageAdapter';
@@ -30,14 +32,14 @@ export default function ExamResultsPage() {
   const { user } = useAuthStore();
   const addToast = useNotificationStore((state) => state.addToast);
 
-  const [classLevel, setClassLevel] = useState<ClassLevel>('JHS 1');
+  const [classLevel, setClassLevel] = useState<ClassLevel>(defaultClass);
   const [subject, setSubject] = useState<Subject>('English Language');
-  const [term, setTerm] = useState<Term>('Term 2');
+  const [term, setTerm] = useState<Term>(() => getSettings().activeTerm);
   
   const studentsInClass = useMemo(() => {
     return new LocalStorageAdapter<Student>('advance_students')
       .getAll()
-      .filter((s) => s.classLevel === classLevel && s.status === 'active');
+      .filter((s) => s.classLevel === classLevel && isCurrent(s.status));
   }, [classLevel]);
 
   // Find or create assessment IDs
@@ -93,9 +95,9 @@ export default function ExamResultsPage() {
   // Temporary state for editing scores
   const [editingScores, setEditingScores] = useState<Record<string, { classWork: number; exam: number }>>(() => {
     const tempAdapter = new LocalStorageAdapter<Student>('advance_students');
-    const classStudents = tempAdapter.getAll().filter((s) => s.classLevel === 'JHS 1' && s.status === 'active');
-    const testId = `assess_t_JHS1_EnglishLanguage`;
-    const examId = `assess_e_JHS1_EnglishLanguage`;
+    const classStudents = tempAdapter.getAll().filter((s) => s.classLevel === defaultClass() && isCurrent(s.status));
+    const testId = `assess_t_${defaultClass().replace(' ', '')}_EnglishLanguage`;
+    const examId = `assess_e_${defaultClass().replace(' ', '')}_EnglishLanguage`;
     
     const tempResultsAdapter = new LocalStorageAdapter<ExamResult>('advance_exam_results');
     const allResults = tempResultsAdapter.getAll();
@@ -115,7 +117,7 @@ export default function ExamResultsPage() {
 
   const loadEditingScores = (newClass: ClassLevel, newSub: Subject) => {
     const tempAdapter = new LocalStorageAdapter<Student>('advance_students');
-    const classStudents = tempAdapter.getAll().filter((s) => s.classLevel === newClass && s.status === 'active');
+    const classStudents = tempAdapter.getAll().filter((s) => s.classLevel === newClass && isCurrent(s.status));
     
     const test = assessments.find((a) => a.classLevel === newClass && a.subject === newSub && a.type === 'class_test');
     const exam = assessments.find((a) => a.classLevel === newClass && a.subject === newSub && a.type === 'end_of_term');
@@ -210,7 +212,7 @@ export default function ExamResultsPage() {
                 setClassLevel(val);
                 loadEditingScores(val, subject);
               }}
-              options={CLASS_LEVELS.map((c) => ({ value: c, label: c }))}
+              options={classOptions()}
             />
             <Select
               label="Subject"
@@ -240,7 +242,7 @@ export default function ExamResultsPage() {
           <CardHeader>
             <div className="flex justify-between items-center">
               <CardTitle>Continuous Assessment Grades & Positions</CardTitle>
-              <span className="text-xs text-slate-400 font-mono">Academic Cycle: {ACADEMIC_YEAR}</span>
+              <span className="text-xs text-slate-400 font-mono">Academic Cycle: {getSettings().academicYear}</span>
             </div>
           </CardHeader>
           <CardBody>

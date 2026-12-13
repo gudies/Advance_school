@@ -145,8 +145,7 @@ export default function AnnouncementsPage() {
                 options={[
                   { value: 'all', label: 'Everyone (All)' },
                   { value: 'teachers', label: 'Teachers Only' },
-                  { value: 'parents', label: 'Parents Only' },
-                  { value: 'students', label: 'Students Only' }
+                  { value: 'parents', label: 'Parents Only' }
                 ]}
               />
             </div>

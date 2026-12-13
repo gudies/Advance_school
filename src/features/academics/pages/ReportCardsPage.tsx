@@ -1,10 +1,12 @@
+import { isCurrent } from '../../../types/student';
+import { getSettings, classOptions, defaultClass } from '../../../services/settings';
 import { useState, useMemo, useRef } from 'react';
 import { useAcademics } from '../hooks/useAcademics';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { Card, CardBody } from '../../../components/ui/Card';
 import { Button } from '../../../components/ui/Button';
 import { Select } from '../../../components/ui/Select';
-import { ClassLevel, Term, CLASS_LEVELS, TERMS, ACADEMIC_YEAR } from '../../../types/common';
+import { ClassLevel, Term, TERMS } from '../../../types/common';
 import { LocalStorageAdapter } from '../../../services/adapters/localStorageAdapter';
 import { Student } from '../../../types/student';
 import { useNotificationStore } from '../../../stores/notificationStore';
@@ -17,18 +19,18 @@ export default function ReportCardsPage() {
   const addToast = useNotificationStore((state) => state.addToast);
   const printAreaRef = useRef<HTMLDivElement>(null);
 
-  const [classLevel, setClassLevel] = useState<ClassLevel>('JHS 1');
+  const [classLevel, setClassLevel] = useState<ClassLevel>(defaultClass);
   const [selectedStudentId, setSelectedStudentId] = useState(() => {
     const tempAdapter = new LocalStorageAdapter<Student>('advance_students');
-    const initialList = tempAdapter.getAll().filter((s) => s.classLevel === 'JHS 1' && s.status === 'active');
+    const initialList = tempAdapter.getAll().filter((s) => s.classLevel === defaultClass() && isCurrent(s.status));
     return initialList.length > 0 ? initialList[0].id : '';
   });
-  const [term, setTerm] = useState<Term>('Term 2');
+  const [term, setTerm] = useState<Term>(() => getSettings().activeTerm);
 
   const handleClassLevelChange = (val: ClassLevel) => {
     setClassLevel(val);
     const tempAdapter = new LocalStorageAdapter<Student>('advance_students');
-    const filteredList = tempAdapter.getAll().filter((s) => s.classLevel === val && s.status === 'active');
+    const filteredList = tempAdapter.getAll().filter((s) => s.classLevel === val && isCurrent(s.status));
     if (filteredList.length > 0) {
       setSelectedStudentId(filteredList[0].id);
     } else {
@@ -39,12 +41,12 @@ export default function ReportCardsPage() {
   const studentsList = useMemo(() => {
     return new LocalStorageAdapter<Student>('advance_students')
       .getAll()
-      .filter((s) => s.classLevel === classLevel && s.status === 'active');
+      .filter((s) => s.classLevel === classLevel && isCurrent(s.status));
   }, [classLevel]);
 
   const reportCard = useMemo(() => {
     if (!selectedStudentId) return null;
-    return generateReportCard(selectedStudentId, term, ACADEMIC_YEAR);
+    return generateReportCard(selectedStudentId, term, getSettings().academicYear);
   }, [generateReportCard, selectedStudentId, term]);
 
   const handleDownloadPDF = async () => {
@@ -94,7 +96,7 @@ export default function ReportCardsPage() {
               label="Select Class Level"
               value={classLevel}
               onChange={(e) => handleClassLevelChange(e.target.value as ClassLevel)}
-              options={CLASS_LEVELS.map((c) => ({ value: c, label: c }))}
+              options={classOptions()}
             />
             <Select
               label="Select Student"
@@ -126,9 +128,9 @@ export default function ReportCardsPage() {
                       <img src="/logo_transparent.png" alt="School Crest Logo" className="w-full h-full object-contain" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-bold font-heading text-slate-900 leading-tight">Camied Behills</h2>
+                      <h2 className="text-xl font-bold font-heading text-slate-900 leading-tight">{getSettings().schoolName}</h2>
                       <p className="text-xs text-slate-500 font-semibold">International School</p>
-                      <p className="text-[10px] text-slate-400 font-mono italic">Motto: Scientia Potestas Est</p>
+                      <p className="text-[10px] text-slate-400 font-mono italic">Motto: {getSettings().motto}</p>
                     </div>
                   </div>
                   <div className="text-right">

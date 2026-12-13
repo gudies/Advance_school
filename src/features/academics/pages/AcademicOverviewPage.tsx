@@ -5,11 +5,11 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { BookOpen, GraduationCap, Award, Percent } from 'lucide-react';
 
 const CLASS_AVERAGES = [
-  { class: 'Primary 1', average: 78 },
-  { class: 'Primary 3', average: 72 },
-  { class: 'Primary 6', average: 75 },
-  { class: 'JHS 1', average: 68 },
-  { class: 'JHS 2', average: 64 },
+  { class: 'Grade 1', average: 78 },
+  { class: 'Grade 3', average: 72 },
+  { class: 'Grade 6', average: 75 },
+  { class: 'Grade 7', average: 68 },
+  { class: 'Grade 8', average: 64 },
   { class: 'SS 1', average: 70 }
 ];
 
@@ -41,7 +41,7 @@ export default function AcademicOverviewPage() {
             value="71.8 / 100"
             icon={<Award className="text-primary-500" />}
             trend={{ value: '0.8%', type: 'up' }}
-            description="Across JHS & Primary levels"
+            description="Across all grades"
           />
           <StatCard
             title="Active Subjects Billed"
@@ -51,7 +51,7 @@ export default function AcademicOverviewPage() {
           />
           <StatCard
             title="Top Performing Class"
-            value="Primary 1"
+            value="Grade 1"
             icon={<GraduationCap className="text-amber-500" />}
             description="With a 78.4 average score"
           />

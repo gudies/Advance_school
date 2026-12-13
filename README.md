@@ -27,5 +27,5 @@ A teacher also needs a staff record with the same email address.
 
 ## Limits today
 
-- Parent and student accounts are switched off until records can be protected one by one.
+- There are no student accounts. A parent sees only children whose guardian email matches their login email.
 - A screen shows other people's changes after a reload.

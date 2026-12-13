@@ -9,7 +9,6 @@ import { UserManagementPage, SettingsPage, ApprovalsPage, ActivityLogPage } from
 import { AcademicOverviewPage, ExamResultsPage, ReportCardsPage, AssessmentsPage, AcademicAttendancePage } from '../features/academics';
 import { ParentDashboardPage, ChildPerformancePage, ParentAttendancePage } from '../features/portals/parent';
 import { TeacherDashboardPage, GradeEntryPage, MarkAttendancePage, TeacherTimetablePage, TeacherAssignmentsPage } from '../features/portals/teacher';
-import { StudentDashboardPage, MyResultsPage, MyAttendancePage, StudentAssignmentsPage, StudentTimetablePage } from '../features/portals/student';
 import { AnnouncementsPage, MessagingPage, EventsPage } from '../features/communication';
 import { ToastContainer } from '../components/feedback/Toast';
 import { ConfirmationModal } from '../components/feedback/ConfirmationModal';
@@ -28,7 +27,7 @@ export default function App() {
     async function performStartupSync() {
       try {
         if (!hasSession()) throw new Error('No session');
-        await pullAll();
+        await pullAll(useAuthStore.getState().user!);
       } catch (error) {
         console.error('Failed to load school records:', error);
         useAuthStore.getState().logout();
@@ -104,7 +103,6 @@ export default function App() {
         <Route path="/parent" element={<ParentDashboardPage />} />
         <Route path="/parent/performance" element={<ChildPerformancePage />} />
         <Route path="/parent/attendance" element={<ParentAttendancePage />} />
-        <Route path="/parent/messages" element={<MessagingPage />} />
         <Route path="/parent/announcements" element={<AnnouncementsPage />} />
 
         {/* Teacher Portal Routes */}
@@ -114,14 +112,6 @@ export default function App() {
         <Route path="/teacher/timetable" element={<TeacherTimetablePage />} />
         <Route path="/teacher/assignments" element={<TeacherAssignmentsPage />} />
         <Route path="/teacher/messages" element={<MessagingPage />} />
-
-        {/* Student Portal Routes */}
-        <Route path="/student" element={<StudentDashboardPage />} />
-        <Route path="/student/results" element={<MyResultsPage />} />
-        <Route path="/student/attendance" element={<MyAttendancePage />} />
-        <Route path="/student/assignments" element={<StudentAssignmentsPage />} />
-        <Route path="/student/timetable" element={<StudentTimetablePage />} />
-        <Route path="/student/announcements" element={<AnnouncementsPage />} />
 
         {/* Communication Module Routes */}
         <Route path="/communication" element={<Navigate to="/communication/announcements" replace />} />

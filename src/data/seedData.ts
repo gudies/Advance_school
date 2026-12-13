@@ -20,7 +20,7 @@ export const seedUsers: User[] = [
     role: 'teacher',
     status: 'active',
     createdAt: new Date().toISOString(),
-    permissions: ['view_own_student', 'enter_grades']
+    permissions: ['enter_grades']
   },
   {
     id: 'usr_parent1',
@@ -32,57 +32,47 @@ export const seedUsers: User[] = [
     createdAt: new Date().toISOString(),
     permissions: ['view_own_child']
   },
-  {
-    id: 'usr_student1',
-    firstName: 'Akua',
-    lastName: 'Adjei',
-    email: 'student@camiedbehills.edu.gh',
-    role: 'student',
-    status: 'active',
-    createdAt: new Date().toISOString(),
-    permissions: ['view_own_student']
-  }
 ];
 
 export const seedStudents: Student[] = [
   {
     id: 'stu_001', studentId: 'ADV-2025-001', firstName: 'Akua', lastName: 'Adjei',
-    dateOfBirth: '2012-05-14T00:00:00.000Z', gender: 'Female', classLevel: 'JHS 1',
+    dateOfBirth: '2012-05-14T00:00:00.000Z', gender: 'Female', classLevel: 'Grade 7',
     admissionDate: '2024-09-01T00:00:00.000Z', status: 'active',
     guardian: { name: 'Kofi Adjei', relationship: 'Father', phone: '024-123-4567', email: 'parent@camiedbehills.edu.gh', address: 'East Legon, Accra' },
     address: 'East Legon, Accra'
   },
   {
     id: 'stu_002', studentId: 'ADV-2025-002', firstName: 'Kwabena', lastName: 'Osei',
-    dateOfBirth: '2011-08-22T00:00:00.000Z', gender: 'Male', classLevel: 'JHS 2',
+    dateOfBirth: '2011-08-22T00:00:00.000Z', gender: 'Male', classLevel: 'Grade 8',
     admissionDate: '2023-09-01T00:00:00.000Z', status: 'active',
     guardian: { name: 'Yaa Osei', relationship: 'Mother', phone: '020-987-6543', address: 'Madina, Accra' },
     address: 'Madina, Accra'
   },
   {
     id: 'stu_003', studentId: 'ADV-2025-003', firstName: 'Abena', lastName: 'Mensah',
-    dateOfBirth: '2013-03-10T00:00:00.000Z', gender: 'Female', classLevel: 'Primary 6',
+    dateOfBirth: '2013-03-10T00:00:00.000Z', gender: 'Female', classLevel: 'Grade 6',
     admissionDate: '2024-09-01T00:00:00.000Z', status: 'active',
     guardian: { name: 'Kwame Mensah', relationship: 'Father', phone: '027-555-1111', address: 'Tema, Accra' },
     address: 'Tema, Accra'
   },
   {
     id: 'stu_004', studentId: 'ADV-2025-004', firstName: 'Yaw', lastName: 'Boateng',
-    dateOfBirth: '2010-11-05T00:00:00.000Z', gender: 'Male', classLevel: 'JHS 3',
+    dateOfBirth: '2010-11-05T00:00:00.000Z', gender: 'Male', classLevel: 'Grade 9',
     admissionDate: '2022-09-01T00:00:00.000Z', status: 'active',
     guardian: { name: 'Esi Boateng', relationship: 'Mother', phone: '024-333-7777', address: 'Dansoman, Accra' },
     address: 'Dansoman, Accra'
   },
   {
     id: 'stu_005', studentId: 'ADV-2025-005', firstName: 'Esi', lastName: 'Owusu',
-    dateOfBirth: '2014-07-19T00:00:00.000Z', gender: 'Female', classLevel: 'Primary 4',
+    dateOfBirth: '2014-07-19T00:00:00.000Z', gender: 'Female', classLevel: 'Grade 4',
     admissionDate: '2024-09-01T00:00:00.000Z', status: 'active',
     guardian: { name: 'Nana Owusu', relationship: 'Father', phone: '020-999-2222', address: 'Osu, Accra' },
     address: 'Osu, Accra'
   },
   {
     id: 'stu_006', studentId: 'ADV-2025-006', firstName: 'Kofi', lastName: 'Asante',
-    dateOfBirth: '2015-01-28T00:00:00.000Z', gender: 'Male', classLevel: 'Primary 3',
+    dateOfBirth: '2015-01-28T00:00:00.000Z', gender: 'Male', classLevel: 'Grade 3',
     admissionDate: '2024-09-01T00:00:00.000Z', status: 'active',
     guardian: { name: 'Akua Asante', relationship: 'Mother', phone: '027-444-5555', address: 'Lapaz, Accra' },
     address: 'Lapaz, Accra'
@@ -110,14 +100,14 @@ export const seedStudents: Student[] = [
   },
   {
     id: 'stu_010', studentId: 'ADV-2025-010', firstName: 'Yaa', lastName: 'Frimpong',
-    dateOfBirth: '2012-06-18T00:00:00.000Z', gender: 'Female', classLevel: 'JHS 1',
+    dateOfBirth: '2012-06-18T00:00:00.000Z', gender: 'Female', classLevel: 'Grade 7',
     admissionDate: '2024-09-01T00:00:00.000Z', status: 'active',
     guardian: { name: 'Joseph Frimpong', relationship: 'Father', phone: '024-222-9999', address: 'Airport Residential, Accra' },
     address: 'Airport Residential, Accra'
   },
   {
     id: 'stu_011', studentId: 'ADV-2025-011', firstName: 'Kwasi', lastName: 'Mensah',
-    dateOfBirth: '2013-02-14T00:00:00.000Z', gender: 'Male', classLevel: 'Primary 5',
+    dateOfBirth: '2013-02-14T00:00:00.000Z', gender: 'Male', classLevel: 'Grade 5',
     admissionDate: '2023-09-01T00:00:00.000Z', status: 'active',
     guardian: { name: 'Rita Mensah', relationship: 'Mother', phone: '020-888-1111', address: 'Adabraka, Accra' },
     address: 'Adabraka, Accra'

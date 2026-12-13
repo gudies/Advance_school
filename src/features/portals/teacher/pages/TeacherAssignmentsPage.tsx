@@ -39,7 +39,7 @@ export default function TeacherAssignmentsPage() {
           title: 'Algebraic Expressions Practice',
           description: 'Solve problems on page 42, questions 1 to 10 in your Mathematics coursebook. Show all working steps.',
           subject: 'Mathematics',
-          classLevel: 'JHS 1',
+          classLevel: 'Grade 7',
           dueDate: '2026-06-18',
           submissionsCount: 10,
           totalStudents: 12,
@@ -50,7 +50,7 @@ export default function TeacherAssignmentsPage() {
           title: 'Introduction to HTML & CSS',
           description: 'Create a simple static webpage about your favorite hobby using basic tags. Submit HTML file.',
           subject: 'ICT & Technology',
-          classLevel: 'JHS 2',
+          classLevel: 'Grade 8',
           dueDate: '2026-06-22',
           submissionsCount: 4,
           totalStudents: 10,
@@ -61,7 +61,7 @@ export default function TeacherAssignmentsPage() {
           title: 'Integrated Science Lab Report 2',
           description: 'Write a summary of the photosynthesis experiment conducted in the lab on Wednesday.',
           subject: 'General Sciences',
-          classLevel: 'JHS 3',
+          classLevel: 'Grade 9',
           dueDate: '2026-06-12',
           submissionsCount: 11,
           totalStudents: 11,
@@ -79,7 +79,7 @@ export default function TeacherAssignmentsPage() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [subject, setSubject] = useState('Mathematics');
-  const [classLevel, setClassLevel] = useState('JHS 1');
+  const [classLevel, setClassLevel] = useState('Grade 7');
   const [dueDate, setDueDate] = useState('');
 
   const refreshAssignments = () => {
@@ -98,7 +98,7 @@ export default function TeacherAssignmentsPage() {
       classLevel,
       dueDate,
       submissionsCount: 0,
-      totalStudents: classLevel === 'JHS 1' ? 12 : classLevel === 'JHS 2' ? 10 : 11,
+      totalStudents: classLevel === 'Grade 7' ? 12 : classLevel === 'Grade 8' ? 10 : 11,
       status: 'active'
     };
 
@@ -299,9 +299,9 @@ export default function TeacherAssignmentsPage() {
               value={classLevel}
               onChange={(e) => setClassLevel(e.target.value)}
               options={[
-                { value: 'JHS 1', label: 'JHS Level 1' },
-                { value: 'JHS 2', label: 'JHS Level 2' },
-                { value: 'JHS 3', label: 'JHS Level 3' }
+                { value: 'Grade 7', label: 'Grade 7' },
+                { value: 'Grade 8', label: 'Grade 8' },
+                { value: 'Grade 9', label: 'Grade 9' }
               ]}
             />
           </div>

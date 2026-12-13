@@ -22,8 +22,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     // If authenticated but unauthorized, redirect to their home dashboard
     const redirectPath = 
       user.role === 'teacher' ? '/teacher' :
-      user.role === 'parent' ? '/parent' :
-      user.role === 'student' ? '/student' : '/dashboard';
+      user.role === 'parent' ? '/parent' : '/dashboard';
     
     return <Navigate to={redirectPath} replace />;
   }

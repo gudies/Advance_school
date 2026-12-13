@@ -10,16 +10,17 @@ interface AuthStore extends AuthState {
   setUser: (user: User) => void;
 }
 
-const STAFF_ROLES = ['super_admin', 'admin', 'teacher'];
+const PORTAL_ROLES = ['super_admin', 'admin', 'teacher', 'parent'];
 
 const cloudLogin = async ({ email, password }: LoginCredentials): Promise<User> => {
   const uid = await signIn(email, password ?? '');
   try {
     const profile = await dbRequest(`profiles/${uid}`);
     if (!profile || profile.status !== 'active') throw new Error('This login has not been given access yet. Ask the school administrator.');
-    if (!STAFF_ROLES.includes(profile.role)) throw new Error('Parent and student accounts are not open yet.');
-    await pullAll();
-    return { ...profile, id: uid, permissions: profile.permissions ?? [] };
+    if (!PORTAL_ROLES.includes(profile.role)) throw new Error('This account cannot use the portal.');
+    const user: User = { ...profile, id: uid, permissions: profile.permissions ?? [] };
+    await pullAll(user);
+    return user;
   } catch (error) {
     clearSession();
     throw error;

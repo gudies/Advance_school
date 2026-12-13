@@ -14,23 +14,23 @@ interface TimetableSlot {
 export default function TeacherTimetablePage() {
   const schedule: Record<string, TimetableSlot[]> = {
     'Monday': [
-      { time: '08:30 AM', subject: 'Mathematics', classLevel: 'JHS Level 1 (Class Alpha)', room: 'Block A - Room 101', duration: '90 mins' },
-      { time: '10:45 AM', subject: 'ICT & Technology', classLevel: 'JHS Level 2 (Class Beta)', room: 'Computer Lab 1', duration: '60 mins' }
+      { time: '08:30 AM', subject: 'Mathematics', classLevel: 'Grade 7 (Class Alpha)', room: 'Block A - Room 101', duration: '90 mins' },
+      { time: '10:45 AM', subject: 'ICT & Technology', classLevel: 'Grade 8 (Class Beta)', room: 'Computer Lab 1', duration: '60 mins' }
     ],
     'Tuesday': [
-      { time: '09:30 AM', subject: 'Mathematics', classLevel: 'JHS Level 1 (Class Alpha)', room: 'Block A - Room 101', duration: '90 mins' },
-      { time: '01:15 PM', subject: 'General Sciences', classLevel: 'JHS Level 3 (Class Alpha)', room: 'Science Lab 2', duration: '90 mins' }
+      { time: '09:30 AM', subject: 'Mathematics', classLevel: 'Grade 7 (Class Alpha)', room: 'Block A - Room 101', duration: '90 mins' },
+      { time: '01:15 PM', subject: 'General Sciences', classLevel: 'Grade 9 (Class Alpha)', room: 'Science Lab 2', duration: '90 mins' }
     ],
     'Wednesday': [
-      { time: '08:30 AM', subject: 'Mathematics', classLevel: 'JHS Level 1 (Class Alpha)', room: 'Block A - Room 101', duration: '90 mins' },
-      { time: '11:30 AM', subject: 'ICT & Technology', classLevel: 'JHS Level 2 (Class Beta)', room: 'Computer Lab 1', duration: '60 mins' }
+      { time: '08:30 AM', subject: 'Mathematics', classLevel: 'Grade 7 (Class Alpha)', room: 'Block A - Room 101', duration: '90 mins' },
+      { time: '11:30 AM', subject: 'ICT & Technology', classLevel: 'Grade 8 (Class Beta)', room: 'Computer Lab 1', duration: '60 mins' }
     ],
     'Thursday': [
-      { time: '10:45 AM', subject: 'ICT & Technology', classLevel: 'JHS Level 2 (Class Beta)', room: 'Computer Lab 1', duration: '60 mins' },
-      { time: '02:00 PM', subject: 'Mathematics (Practical)', classLevel: 'JHS Level 1 (Class Alpha)', room: 'Block A - Room 101', duration: '60 mins' }
+      { time: '10:45 AM', subject: 'ICT & Technology', classLevel: 'Grade 8 (Class Beta)', room: 'Computer Lab 1', duration: '60 mins' },
+      { time: '02:00 PM', subject: 'Mathematics (Practical)', classLevel: 'Grade 7 (Class Alpha)', room: 'Block A - Room 101', duration: '60 mins' }
     ],
     'Friday': [
-      { time: '09:30 AM', subject: 'General Sciences', classLevel: 'JHS Level 3 (Class Alpha)', room: 'Science Lab 2', duration: '90 mins' },
+      { time: '09:30 AM', subject: 'General Sciences', classLevel: 'Grade 9 (Class Alpha)', room: 'Science Lab 2', duration: '90 mins' },
       { time: '01:15 PM', subject: 'Academic Staff Briefing', classLevel: 'All Teachers', room: 'Conference Hall', duration: '60 mins' }
     ]
   };

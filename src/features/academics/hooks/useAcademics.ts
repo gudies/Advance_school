@@ -1,3 +1,4 @@
+import { isCurrent } from '../../../types/student';
 import { useState, useCallback, useMemo } from 'react';
 import { LocalStorageAdapter } from '../../../services/adapters/localStorageAdapter';
 import { Assessment, ExamResult, SubjectResult, ReportCard, Subject, GradeValue, GHANA_GRADING_SCALE } from '../../../types/academic';
@@ -45,7 +46,7 @@ export function useAcademics() {
   }, []);
 
   const getGradebook = useCallback((classLevel: ClassLevel, subject: Subject) => {
-    const studentsInClass = studentAdapter.getAll().filter((s) => s.classLevel === classLevel && s.status === 'active');
+    const studentsInClass = studentAdapter.getAll().filter((s) => s.classLevel === classLevel && isCurrent(s.status));
     const classAssessments = assessmentAdapter.getAll().filter(
       (a) => a.classLevel === classLevel && a.subject === subject
     );
@@ -142,7 +143,7 @@ export function useAcademics() {
     const averageScore = Math.round((totalScore / resultsSummary.length) * 100) / 100;
 
     // Calculate overall class positions
-    const classStudents = studentAdapter.getAll().filter((s) => s.classLevel === student.classLevel && s.status === 'active');
+    const classStudents = studentAdapter.getAll().filter((s) => s.classLevel === student.classLevel && isCurrent(s.status));
     const classTotalScores = classStudents.map((s) => {
       let sum = 0;
       subjects.forEach((subj) => {

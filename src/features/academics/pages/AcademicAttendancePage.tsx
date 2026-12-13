@@ -1,3 +1,4 @@
+import { classOptions } from '../../../services/settings';
 import { useState, useMemo } from 'react';
 import { useStudents } from '../../students/hooks/useStudents';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
@@ -175,14 +176,7 @@ interface RosterEntry {
             label="Filter Class"
             value={selectedClass}
             onChange={(e) => setSelectedClass(e.target.value)}
-            options={[
-              { value: 'all', label: 'All Classes' },
-              { value: 'JHS 1', label: 'JHS Level 1' },
-              { value: 'JHS 2', label: 'JHS Level 2' },
-              { value: 'JHS 3', label: 'JHS Level 3' },
-              { value: 'Primary 1', label: 'Primary 1' },
-              { value: 'Primary 2', label: 'Primary 2' }
-            ]}
+            options={[{ value: 'all', label: 'All Classes' }, ...classOptions()]}
             className="w-full sm:w-40"
           />
         </div>

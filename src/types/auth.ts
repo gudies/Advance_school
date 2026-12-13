@@ -1,6 +1,6 @@
 import { ID, DateString, Status } from './common';
 
-export type UserRole = 'super_admin' | 'admin' | 'teacher' | 'parent' | 'student';
+export type UserRole = 'super_admin' | 'admin' | 'teacher' | 'parent';
 
 export type Permission = 
   | 'manage_users' 
@@ -8,7 +8,6 @@ export type Permission =
   | 'manage_staff' 
   | 'manage_academics' 
   | 'view_reports'
-  | 'view_own_student'
   | 'view_own_child'
   | 'enter_grades';
 

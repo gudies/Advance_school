@@ -1,3 +1,5 @@
+import { isCurrent } from '../../../../types/student';
+import { classOptions, defaultClass } from '../../../../services/settings';
 import { useState, useMemo } from 'react';
 import { useAuthStore } from '../../../../stores/authStore';
 import { useTeacher } from '../hooks/useTeacher';
@@ -7,7 +9,7 @@ import { Card, CardHeader, CardTitle, CardBody } from '../../../../components/ui
 import { Button } from '../../../../components/ui/Button';
 import { Input } from '../../../../components/ui/Input';
 import { Select } from '../../../../components/ui/Select';
-import { ClassLevel, CLASS_LEVELS } from '../../../../types/common';
+import { ClassLevel } from '../../../../types/common';
 import { Subject, GHANA_GRADING_SCALE } from '../../../../types/academic';
 import { useNotificationStore } from '../../../../stores/notificationStore';
 import { LocalStorageAdapter } from '../../../../services/adapters/localStorageAdapter';
@@ -26,7 +28,6 @@ const SUBJECT_OPTIONS: { value: Subject; label: string }[] = [
   { value: 'RME', label: 'Religious & Moral Education (RME)' }
 ];
 
-const CLASS_OPTIONS = CLASS_LEVELS.map(c => ({ value: c, label: c }));
 
 export default function GradeEntryPage() {
   const { user } = useAuthStore();
@@ -36,7 +37,7 @@ export default function GradeEntryPage() {
   const { recordExamResult } = useAcademics();
   const addToast = useNotificationStore((state) => state.addToast);
 
-  const [selectedClass, setSelectedClass] = useState<ClassLevel>('JHS 1');
+  const [selectedClass, setSelectedClass] = useState<ClassLevel>(defaultClass);
   const [selectedSubject, setSelectedSubject] = useState<Subject>('Mathematics');
   
   const students = useMemo(() => {
@@ -84,15 +85,15 @@ export default function GradeEntryPage() {
   // Load existing results into state
   const [scores, setScores] = useState<Record<string, { test: number; exam: number }>>(() => {
     const tempStaffAdapter = new LocalStorageAdapter<Student>('advance_students');
-    const classStudents = tempStaffAdapter.getAll().filter((s) => s.classLevel === 'JHS 1' && s.status === 'active');
+    const classStudents = tempStaffAdapter.getAll().filter((s) => s.classLevel === defaultClass() && isCurrent(s.status));
     
     const assessmentAdapter = new LocalStorageAdapter<Assessment>('advance_assessments');
     const allAssessments = assessmentAdapter.getAll();
-    const testAss = allAssessments.find(a => a.classLevel === 'JHS 1' && a.subject === 'Mathematics' && a.type === 'class_test');
-    const examAss = allAssessments.find(a => a.classLevel === 'JHS 1' && a.subject === 'Mathematics' && a.type === 'end_of_term');
+    const testAss = allAssessments.find(a => a.classLevel === 'Grade 7' && a.subject === 'Mathematics' && a.type === 'class_test');
+    const examAss = allAssessments.find(a => a.classLevel === 'Grade 7' && a.subject === 'Mathematics' && a.type === 'end_of_term');
     
-    const testId = testAss ? testAss.id : `assess_t_JHS1_Mathematics`;
-    const examId = examAss ? examAss.id : `assess_e_JHS1_Mathematics`;
+    const testId = testAss ? testAss.id : `assess_t_Grade7_Mathematics`;
+    const examId = examAss ? examAss.id : `assess_e_Grade7_Mathematics`;
 
     const resultAdapter = new LocalStorageAdapter<ExamResult>('advance_exam_results');
     const allResults = resultAdapter.getAll();
@@ -112,7 +113,7 @@ export default function GradeEntryPage() {
 
   const loadScores = (classLvl: ClassLevel, sub: Subject) => {
     const tempStaffAdapter = new LocalStorageAdapter<Student>('advance_students');
-    const classStudents = tempStaffAdapter.getAll().filter((s) => s.classLevel === classLvl && s.status === 'active');
+    const classStudents = tempStaffAdapter.getAll().filter((s) => s.classLevel === classLvl && isCurrent(s.status));
     
     const assessmentAdapter = new LocalStorageAdapter<Assessment>('advance_assessments');
     const allAssessments = assessmentAdapter.getAll();
@@ -206,7 +207,7 @@ export default function GradeEntryPage() {
               setSelectedClass(val);
               loadScores(val, selectedSubject);
             }}
-            options={CLASS_OPTIONS}
+            options={classOptions()}
           />
           <Select
             label="Academic Subject"

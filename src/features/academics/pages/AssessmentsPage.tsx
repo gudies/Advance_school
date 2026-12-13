@@ -1,3 +1,4 @@
+import { classOptions, defaultClass } from '../../../services/settings';
 import React, { useState } from 'react';
 import { useAcademics } from '../hooks/useAcademics';
 import { useAuthStore } from '../../../stores/authStore';
@@ -9,7 +10,7 @@ import { Badge } from '../../../components/ui/Badge';
 import { Modal } from '../../../components/ui/Modal';
 import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
-import { ClassLevel, CLASS_LEVELS } from '../../../types/common';
+import { ClassLevel } from '../../../types/common';
 import { Subject, Assessment, ExamType } from '../../../types/academic';
 import { useNotificationStore } from '../../../stores/notificationStore';
 import { Plus, Calendar, BookOpen } from 'lucide-react';
@@ -39,7 +40,7 @@ export default function AssessmentsPage() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [title, setTitle] = useState('');
-  const [classLevel, setClassLevel] = useState<ClassLevel>('JHS 1');
+  const [classLevel, setClassLevel] = useState<ClassLevel>(defaultClass);
   const [subject, setSubject] = useState<Subject>('English Language');
   const [type, setType] = useState<ExamType>('class_test');
   const [maxScore, setMaxScore] = useState('100');
@@ -47,7 +48,7 @@ export default function AssessmentsPage() {
 
   const handleOpenModal = () => {
     setTitle('');
-    setClassLevel('JHS 1');
+    setClassLevel(defaultClass());
     setSubject('English Language');
     setType('class_test');
     setMaxScore('100');
@@ -182,7 +183,7 @@ export default function AssessmentsPage() {
               label="Class Level *"
               value={classLevel}
               onChange={(e) => setClassLevel(e.target.value as ClassLevel)}
-              options={CLASS_LEVELS.map((c) => ({ value: c, label: c }))}
+              options={classOptions()}
             />
             <Select
               label="Subject *"

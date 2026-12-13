@@ -34,10 +34,16 @@ export type Term = typeof TERMS[number];
 export const CLASS_LEVELS = [
   'Nursery 1', 'Nursery 2',
   'KG 1', 'KG 2',
-  'Primary 1', 'Primary 2', 'Primary 3', 'Primary 4', 'Primary 5', 'Primary 6',
-  'JHS 1', 'JHS 2', 'JHS 3',
+  'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6',
+  'Grade 7', 'Grade 8', 'Grade 9',
   'SS 1', 'SS 2', 'SS 3'
 ] as const;
 export type ClassLevel = typeof CLASS_LEVELS[number];
 
 export const ACADEMIC_YEAR = '2025/2026';
+
+/** Records saved before Primary and JHS were renamed to Grade 1-9. */
+export function renameClass(name: string): string {
+  const old = /^(Primary|JHS) ?([1-6])$/.exec(name);
+  return old ? `Grade ${Number(old[2]) + (old[1] === 'JHS' ? 6 : 0)}` : name;
+}

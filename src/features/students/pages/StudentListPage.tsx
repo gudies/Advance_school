@@ -1,3 +1,4 @@
+import { classOptions } from '../../../services/settings';
 import { useState, useMemo } from 'react';
 import { useStudents } from '../hooks/useStudents';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
@@ -168,11 +169,7 @@ export default function StudentListPage() {
               placeholder="All Levels"
               value={classFilter}
               onChange={(e) => setClassFilter(e.target.value)}
-              options={[
-                { value: 'JHS 1', label: 'JHS 1' },
-                { value: 'JHS 2', label: 'JHS 2' },
-                { value: 'JHS 3', label: 'JHS 3' },
-              ]}
+              options={classOptions()}
             />
 
             <Select

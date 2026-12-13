@@ -1,3 +1,5 @@
+import { isCurrent } from '../../../../types/student';
+import { classOptions, defaultClass } from '../../../../services/settings';
 import { useState, useMemo } from 'react';
 import { useAuthStore } from '../../../../stores/authStore';
 import { useTeacher } from '../hooks/useTeacher';
@@ -6,13 +8,12 @@ import { Card, CardHeader, CardTitle, CardBody } from '../../../../components/ui
 import { Button } from '../../../../components/ui/Button';
 import { Input } from '../../../../components/ui/Input';
 import { Select } from '../../../../components/ui/Select';
-import { ClassLevel, CLASS_LEVELS } from '../../../../types/common';
+import { ClassLevel } from '../../../../types/common';
 import { Student, AttendanceRecord } from '../../../../types/student';
 import { useNotificationStore } from '../../../../stores/notificationStore';
 import { LocalStorageAdapter } from '../../../../services/adapters/localStorageAdapter';
 import { Save, CalendarRange, Check, X, Eye, Clock } from 'lucide-react';
 
-const CLASS_OPTIONS = CLASS_LEVELS.map(c => ({ value: c, label: c }));
 
 export default function MarkAttendancePage() {
   const { user } = useAuthStore();
@@ -21,7 +22,7 @@ export default function MarkAttendancePage() {
   const { getStudentsByClass, saveClassAttendance, getClassAttendanceForDate } = useTeacher(teacherEmail);
   const addToast = useNotificationStore((state) => state.addToast);
 
-  const [selectedClass, setSelectedClass] = useState<ClassLevel>('JHS 1');
+  const [selectedClass, setSelectedClass] = useState<ClassLevel>(defaultClass);
   const [selectedDate, setSelectedDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
   
   const students = useMemo(() => {
@@ -32,7 +33,7 @@ export default function MarkAttendancePage() {
   const [entries, setEntries] = useState<Record<string, { status: AttendanceRecord['status']; notes: string }>>(() => {
     const initialDate = new Date().toISOString().split('T')[0];
     const tempStudentAdapter = new LocalStorageAdapter<Student>('advance_students');
-    const classStudents = tempStudentAdapter.getAll().filter(s => s.classLevel === 'JHS 1' && s.status === 'active');
+    const classStudents = tempStudentAdapter.getAll().filter(s => s.classLevel === defaultClass() && isCurrent(s.status));
     
     const tempAttendanceAdapter = new LocalStorageAdapter<AttendanceRecord>('advance_student_attendance');
     const existing = tempAttendanceAdapter.getAll().filter(a => a.date === initialDate);
@@ -130,7 +131,7 @@ export default function MarkAttendancePage() {
               });
               setEntries(initialEntries);
             }}
-            options={CLASS_OPTIONS}
+            options={classOptions()}
           />
           <Input
             label="Select Date"

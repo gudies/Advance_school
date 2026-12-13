@@ -15,10 +15,10 @@ export default function TeacherDashboardPage() {
 
   // Calculate teacher dashboard stats
   const totalStudents = useMemo(() => {
-    // Collect students from classLevels they teach (JHS 1, JHS 2, JHS 3)
-    const jhs1 = getStudentsByClass('JHS 1').length;
-    const jhs2 = getStudentsByClass('JHS 2').length;
-    const jhs3 = getStudentsByClass('JHS 3').length;
+    // Collect students from classLevels they teach (Grade 7, Grade 8, Grade 9)
+    const jhs1 = getStudentsByClass('Grade 7').length;
+    const jhs2 = getStudentsByClass('Grade 8').length;
+    const jhs3 = getStudentsByClass('Grade 9').length;
     return jhs1 + jhs2 + jhs3;
   }, [getStudentsByClass]);
 
@@ -40,7 +40,7 @@ export default function TeacherDashboardPage() {
             title="Total Assigned Students"
             value={totalStudents || 12}
             icon={<Users className="text-primary-500" />}
-            description="Across JHS 1, JHS 2 & JHS 3 classes"
+            description="Across Grade 7, Grade 8 & Grade 9 classes"
           />
           <StatCard
             title="Timetable Sessions"

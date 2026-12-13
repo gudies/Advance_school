@@ -7,7 +7,7 @@ import { UserRole } from '../../../types/auth';
 import { Button } from '../../../components/ui/Button';
 import { Card, CardHeader, CardTitle, CardBody } from '../../../components/ui/Card';
 import { Input } from '../../../components/ui/Input';
-import { Shield, GraduationCap, Users, User, Lock, Mail, BookOpen } from 'lucide-react';
+import { Shield, Users, User, Lock, Mail, BookOpen } from 'lucide-react';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -33,9 +33,6 @@ export default function LoginPage() {
           break;
         case 'parent':
           navigate('/parent');
-          break;
-        case 'student':
-          navigate('/student');
           break;
         default:
           navigate('/dashboard');
@@ -124,13 +121,7 @@ export default function LoginPage() {
               >
                 <User size={12} className="text-amber-500" /> Parent Demo
               </button>
-              <button
-                type="button"
-                onClick={() => autofillDemo('student')}
-                className="py-2.5 px-3 bg-white hover:bg-slate-50 dark:bg-slate-850 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2 transition-all shadow-sm"
-              >
-                <GraduationCap size={12} className="text-sky-500" /> Student Demo
-              </button>
+
             </div>
           </div>}
         </div>
@@ -207,7 +198,6 @@ export default function LoginPage() {
                   <Button variant="secondary" size="sm" className="text-[10px] py-1.5" onClick={() => autofillDemo('super_admin')}>Admin</Button>
                   <Button variant="secondary" size="sm" className="text-[10px] py-1.5" onClick={() => autofillDemo('teacher')}>Teacher</Button>
                   <Button variant="secondary" size="sm" className="text-[10px] py-1.5" onClick={() => autofillDemo('parent')}>Parent</Button>
-                  <Button variant="secondary" size="sm" className="text-[10px] py-1.5" onClick={() => autofillDemo('student')}>Student</Button>
                 </div>
               </div>}
             </CardBody>

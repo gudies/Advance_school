@@ -14,14 +14,12 @@ import { isCloud } from '../../../services/cloud';
 import { User, UserRole, Permission } from '../../../types/auth';
 import { UserPlus, Edit2, ShieldAlert, CheckCircle, XCircle } from 'lucide-react';
 
+// There is exactly one super admin (the owner), so that role cannot be handed out
 const ROLE_OPTIONS = [
-  { value: 'super_admin', label: 'Super Admin' },
   { value: 'admin', label: 'Admin' },
   { value: 'teacher', label: 'Teacher' },
-  { value: 'parent', label: 'Parent' },
-  { value: 'student', label: 'Student' }
-// Parent and student accounts are not open yet with the school database
-].filter((r) => !isCloud || !['parent', 'student'].includes(r.value));
+  { value: 'parent', label: 'Parent' }
+];
 
 const ALL_PERMISSIONS: { value: Permission; label: string }[] = [
   { value: 'manage_users', label: 'Manage Users' },
@@ -29,7 +27,6 @@ const ALL_PERMISSIONS: { value: Permission; label: string }[] = [
   { value: 'manage_staff', label: 'Manage Staff' },
   { value: 'manage_academics', label: 'Manage Academic Data' },
   { value: 'view_reports', label: 'View Academic Reports' },
-  { value: 'view_own_student', label: 'View Own Student Profile' },
   { value: 'view_own_child', label: 'View Own Child Details' },
   { value: 'enter_grades', label: 'Enter Academic Grades' },
 ];
@@ -37,9 +34,8 @@ const ALL_PERMISSIONS: { value: Permission; label: string }[] = [
 const DEFAULT_ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
   super_admin: ['manage_users', 'manage_students', 'manage_staff', 'manage_academics', 'view_reports'],
   admin: ['manage_students', 'manage_staff', 'manage_academics', 'view_reports'],
-  teacher: ['view_own_student', 'enter_grades'],
-  parent: ['view_own_child'],
-  student: ['view_own_student']
+  teacher: ['enter_grades'],
+  parent: ['view_own_child']
 };
 
 export default function UserManagementPage() {
@@ -104,7 +100,7 @@ export default function UserManagementPage() {
           ...editingUser,
           firstName,
           lastName,
-          email,
+          email: editingUser.email,
           role,
           permissions: selectedPermissions
         };
@@ -116,7 +112,7 @@ export default function UserManagementPage() {
           id: `usr_${Math.random().toString(36).substring(7)}`,
           firstName,
           lastName,
-          email,
+          email: email.trim().toLowerCase(),
           role,
           status: 'active',
           permissions: selectedPermissions
@@ -170,7 +166,6 @@ export default function UserManagementPage() {
           admin: 'primary',
           teacher: 'primary',
           parent: 'success',
-          student: 'warning'
         };
         return (
           <Badge variant={roleColors[item.role] || 'neutral'} className="capitalize">
@@ -281,13 +276,23 @@ export default function UserManagementPage() {
               required
               disabled={!!editingUser} // Email acts as login identifier
             />
-            <Select
-              label="Institutional Role *"
-              value={role}
-              onChange={(e) => handleRoleChange(e.target.value as UserRole)}
-              options={ROLE_OPTIONS}
-            />
+            {editingUser?.role === 'super_admin' ? (
+              <Input label="Institutional Role" value="Super Admin" disabled />
+            ) : (
+              <Select
+                label="Institutional Role *"
+                value={role}
+                onChange={(e) => handleRoleChange(e.target.value as UserRole)}
+                options={ROLE_OPTIONS}
+              />
+            )}
           </div>
+
+          {role === 'parent' && (
+            <p className="text-xs text-slate-500">
+              A parent sees the children whose guardian email is exactly this address. Set it on each child's record.
+            </p>
+          )}
 
           {/* Granular Permissions Mapping */}
           <div className="border border-slate-200 dark:border-slate-800 rounded-xl p-4 bg-slate-50/50 dark:bg-slate-800/10">

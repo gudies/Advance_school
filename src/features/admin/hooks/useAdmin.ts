@@ -1,17 +1,12 @@
 import { useState, useCallback, useMemo } from 'react';
 import { LocalStorageAdapter } from '../../../services/adapters/localStorageAdapter';
+import { getSettings, SchoolSettings } from '../../../services/settings';
+export type { SchoolSettings };
 import { isCloud, createLogin } from '../../../services/cloud';
 import { User } from '../../../types/auth';
-import { ClassLevel, Term } from '../../../types/common';
 import { LeaveRequest } from '../../../types/staff';
 
-export interface SchoolSettings {
-  id: string;
-  schoolName: string;
-  academicYear: string;
-  activeTerm: Term;
-  classLevels: Record<ClassLevel, boolean>;
-}
+
 
 export interface ActivityLog {
   id: string;
@@ -22,20 +17,6 @@ export interface ActivityLog {
   timestamp: string;
 }
 
-const DEFAULT_SETTINGS: SchoolSettings = {
-  id: 'global',
-  schoolName: 'Camied Behills International School',
-  academicYear: '2025/2026',
-  activeTerm: 'Term 2',
-  classLevels: {
-    'Nursery 1': true, 'Nursery 2': true,
-    'KG 1': true, 'KG 2': true,
-    'Primary 1': true, 'Primary 2': true, 'Primary 3': true, 'Primary 4': true, 'Primary 5': true, 'Primary 6': true,
-    'JHS 1': true, 'JHS 2': true, 'JHS 3': true,
-    'SS 1': true, 'SS 2': true, 'SS 3': true
-  }
-};
-
 export function useAdmin() {
   const usersAdapter = useMemo(() => new LocalStorageAdapter<User>('advance_users'), []);
   const leaveAdapter = useMemo(() => new LocalStorageAdapter<LeaveRequest>('advance_leave_requests'), []);
@@ -44,10 +25,7 @@ export function useAdmin() {
 
   const [users, setUsers] = useState<User[]>(() => usersAdapter.getAll());
   const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(() => leaveAdapter.getAll());
-  const [settings, setSettings] = useState<SchoolSettings>(() => {
-    const all = settingsAdapter.getAll();
-    return all.length > 0 ? all[0] : DEFAULT_SETTINGS;
-  });
+  const [settings, setSettings] = useState<SchoolSettings>(getSettings);
   const [logs, setLogs] = useState<ActivityLog[]>(() => logsAdapter.getAll().sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
 
   const refreshUsers = useCallback(() => {

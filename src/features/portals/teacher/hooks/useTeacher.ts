@@ -1,3 +1,4 @@
+import { isCurrent } from '../../../../types/student';
 import { useCallback, useMemo } from 'react';
 import { LocalStorageAdapter } from '../../../../services/adapters/localStorageAdapter';
 import { Staff } from '../../../../types/staff';
@@ -28,17 +29,17 @@ export function useTeacher(teacherEmail: string) {
   // Mock timetable for teacher
   const timetable = useMemo<TimetableEntry[]>(() => {
     return [
-      { id: 't1', day: 'Monday', time: '08:30 - 09:30', subject: 'Mathematics', classLevel: 'JHS 1', room: 'JHS 1 Room' },
-      { id: 't2', day: 'Monday', time: '10:00 - 11:00', subject: 'Mathematics', classLevel: 'JHS 2', room: 'JHS 2 Room' },
-      { id: 't3', day: 'Tuesday', time: '09:00 - 10:00', subject: 'Integrated Science', classLevel: 'JHS 1', room: 'Science Lab' },
-      { id: 't4', day: 'Wednesday', time: '11:30 - 12:30', subject: 'Mathematics', classLevel: 'JHS 3', room: 'JHS 3 Room' },
-      { id: 't5', day: 'Thursday', time: '08:30 - 09:30', subject: 'Mathematics', classLevel: 'JHS 2', room: 'JHS 2 Room' },
-      { id: 't6', day: 'Friday', time: '10:30 - 11:30', subject: 'Integrated Science', classLevel: 'JHS 3', room: 'Science Lab' }
+      { id: 't1', day: 'Monday', time: '08:30 - 09:30', subject: 'Mathematics', classLevel: 'Grade 7', room: 'Grade 7 Room' },
+      { id: 't2', day: 'Monday', time: '10:00 - 11:00', subject: 'Mathematics', classLevel: 'Grade 8', room: 'Grade 8 Room' },
+      { id: 't3', day: 'Tuesday', time: '09:00 - 10:00', subject: 'Integrated Science', classLevel: 'Grade 7', room: 'Science Lab' },
+      { id: 't4', day: 'Wednesday', time: '11:30 - 12:30', subject: 'Mathematics', classLevel: 'Grade 9', room: 'Grade 9 Room' },
+      { id: 't5', day: 'Thursday', time: '08:30 - 09:30', subject: 'Mathematics', classLevel: 'Grade 8', room: 'Grade 8 Room' },
+      { id: 't6', day: 'Friday', time: '10:30 - 11:30', subject: 'Integrated Science', classLevel: 'Grade 9', room: 'Science Lab' }
     ];
   }, []);
 
   const getStudentsByClass = useCallback((classLevel: ClassLevel) => {
-    return studentAdapter.getAll().filter((s) => s.classLevel === classLevel && s.status === 'active');
+    return studentAdapter.getAll().filter((s) => s.classLevel === classLevel && isCurrent(s.status));
   }, [studentAdapter]);
 
   const saveClassAttendance = useCallback((classLevel: ClassLevel, date: string, records: { studentId: string; status: AttendanceRecord['status']; notes?: string }[]) => {

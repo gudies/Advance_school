@@ -1,4 +1,6 @@
 import { dbRequest, isCloud } from '../cloud';
+import { renameClass } from '../../types/common';
+import { User } from '../../types/auth';
 import { useNotificationStore } from '../../stores/notificationStore';
 
 export const COLLECTIONS = [
@@ -21,7 +23,7 @@ export const COLLECTIONS = [
   'advance_submissions',
 ];
 
-type Row = { id: string; timestamp?: string; createdAt?: string; permissions?: unknown[] };
+type Row = { id: string; timestamp?: string; createdAt?: string; permissions?: unknown[]; classLevel?: string };
 
 // User accounts live under /profiles, which the database rules use to decide access.
 const remotePath = (key: string) => (key === 'advance_users' ? 'profiles' : key);
@@ -54,15 +56,53 @@ export function pushChanges(key: string, before: Row[], after: Row[]): void {
   });
 }
 
-/** Replaces the local copy with the database. Throws if anything cannot be read. */
-export async function pullAll(): Promise<void> {
-  await queue;
+type Data = Record<string, Row> | null;
+
+const toRows = (data: Data): Row[] =>
+  Object.entries(data ?? {}).map(([id, row]) => ({ ...row, id }));
+
+/** Staff read whole lists. */
+async function readAsStaff(): Promise<Row[][]> {
   const results = await Promise.all(COLLECTIONS.map((key) => dbRequest(remotePath(key))));
+  return results.map(toRows);
+}
+
+/** Parents may only ask for their own children and public notices; the database rules refuse anything wider. */
+async function readAsParent(user: User): Promise<Row[][]> {
+  const where = async (key: string, orderBy: string, equalTo: string) =>
+    toRows(await dbRequest(key, 'GET', undefined, { orderBy, equalTo }));
+
+  const children = await where('advance_students', 'guardian/email', user.email.toLowerCase());
+  const perChild = (key: string) =>
+    Promise.all(children.map((child) => where(key, 'studentId', child.id))).then((lists) => lists.flat());
+
+  const data: Record<string, Row[]> = {
+    advance_users: [{ ...user }],
+    advance_students: children,
+    advance_student_attendance: await perChild('advance_student_attendance'),
+    advance_exam_results: await perChild('advance_exam_results'),
+    advance_assessments: toRows(await dbRequest('advance_assessments')),
+    advance_settings: toRows(await dbRequest('advance_settings')),
+    advance_announcements: [
+      ...(await where('advance_announcements', 'target', 'all')),
+      ...(await where('advance_announcements', 'target', 'parents')),
+    ],
+  };
+  return COLLECTIONS.map((key) => data[key] ?? []);
+}
+
+/** Replaces the local copy with the database. Throws if anything cannot be read. */
+export async function pullAll(user: User): Promise<void> {
+  await queue;
+  const results = user.role === 'parent' ? await readAsParent(user) : await readAsStaff();
   COLLECTIONS.forEach((key, i) => {
-    const rows = Object.entries<Row>(results[i] ?? {}).map(([id, row]) => ({ ...row, id }));
+    const rows = results[i];
     rows.sort((a, b) => String(a.timestamp ?? a.createdAt ?? '').localeCompare(String(b.timestamp ?? b.createdAt ?? '')));
-    // The database drops empty lists, so restore them.
-    if (key === 'advance_users') rows.forEach((row) => { row.permissions ??= []; });
+    rows.forEach((row) => {
+      // The database drops empty lists, so restore them.
+      if (key === 'advance_users') row.permissions ??= [];
+      if (row.classLevel) row.classLevel = renameClass(row.classLevel);
+    });
     localStorage.setItem(key, JSON.stringify(rows));
   });
 }

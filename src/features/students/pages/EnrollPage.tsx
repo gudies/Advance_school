@@ -1,3 +1,4 @@
+import { classOptions, defaultClass } from '../../../services/settings';
 import { useState } from 'react';
 import { useStudents } from '../hooks/useStudents';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
@@ -23,7 +24,7 @@ export default function EnrollPage() {
     middleName: '',
     dateOfBirth: '',
     gender: 'Female' as 'Female' | 'Male',
-    classLevel: 'JHS 1',
+    classLevel: defaultClass() as string,
     address: '',
     previousSchool: '',
     healthInfo: '',
@@ -78,7 +79,7 @@ export default function EnrollPage() {
           name: formData.guardianName,
           relationship: formData.guardianRelationship,
           phone: formData.guardianPhone,
-          email: formData.guardianEmail,
+          email: formData.guardianEmail.trim().toLowerCase(),
           address: formData.guardianAddress,
         }
       });
@@ -259,11 +260,7 @@ export default function EnrollPage() {
                         value={formData.classLevel}
                         onChange={(e) => handleInputChange('classLevel', e.target.value)}
                         placeholder="Select Class Level"
-                        options={[
-                          { value: 'JHS 1', label: 'JHS 1' },
-                          { value: 'JHS 2', label: 'JHS 2' },
-                          { value: 'JHS 3', label: 'JHS 3' },
-                        ]}
+                        options={classOptions()}
                       />
                       <Input
                         label="Previous School"
@@ -318,12 +315,12 @@ export default function EnrollPage() {
               </Button>
 
               {step < 3 ? (
-                <Button type="button" variant="primary" onClick={nextStep}>
+                <Button key="next" type="button" variant="primary" onClick={nextStep}>
                   Next
                   <ArrowRight className="h-4 w-4 ml-1.5" />
                 </Button>
               ) : (
-                <Button type="submit" variant="primary" className="bg-success-600 hover:bg-success-700 text-white shadow-success">
+                <Button key="save" type="submit" variant="primary" className="bg-success-600 hover:bg-success-700 text-white shadow-success">
                   <Save className="h-4 w-4 mr-1.5" />
                   Save & Enroll
                 </Button>

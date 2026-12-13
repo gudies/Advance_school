@@ -94,7 +94,7 @@ export function useCommunication() {
           category: 'academic',
           location: 'Main Hall / Classrooms',
           organizerId: 'usr_super',
-          targetAudience: ['students', 'teachers']
+          targetAudience: ['parents', 'teachers']
         },
         {
           id: 'evt_2',

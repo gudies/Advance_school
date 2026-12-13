@@ -24,8 +24,8 @@ export default function SettingsPage() {
   const [activeTerm, setActiveTerm] = useState<Term>(settings.activeTerm);
   const [classLevels, setClassLevels] = useState<Record<ClassLevel, boolean>>(settings.classLevels);
   
-  const [schoolMotto, setSchoolMotto] = useState('Scientia Potestas Est');
-  const [schoolAddress, setSchoolAddress] = useState('Camied Hills, Accra, Ghana');
+  const [schoolMotto, setSchoolMotto] = useState(settings.motto);
+  const [schoolAddress, setSchoolAddress] = useState(settings.address);
 
   const handleToggleClass = (lvl: ClassLevel) => {
     setClassLevels((prev) => ({
@@ -40,6 +40,8 @@ export default function SettingsPage() {
       const updated: SchoolSettings = {
         id: settings.id || 'global',
         schoolName,
+        motto: schoolMotto,
+        address: schoolAddress,
         academicYear,
         activeTerm,
         classLevels
