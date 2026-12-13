@@ -252,7 +252,7 @@ export default function ReportCardsPage() {
           </div>
         ) : (
           <Card className="py-12 text-center text-slate-400 text-sm">
-            Please select a student and configure the active terminal filters to preview the academic transcript.
+            {selectedStudentId ? 'No marks have been entered for this student in this term yet.' : 'Choose a class, student and term to see the report card.'}
           </Card>
         )}
       </div>
