@@ -86,7 +86,7 @@ export const seedStudents: Student[] = [
   },
   {
     id: 'stu_008', studentId: 'ADV-2025-008', firstName: 'Kweku', lastName: 'Annan',
-    dateOfBirth: '2009-04-03T00:00:00.000Z', gender: 'Male', classLevel: 'SS 1',
+    dateOfBirth: '2009-04-03T00:00:00.000Z', gender: 'Male', classLevel: 'Grade 9',
     admissionDate: '2024-09-01T00:00:00.000Z', status: 'active',
     guardian: { name: 'Grace Annan', relationship: 'Mother', phone: '020-666-3333', address: 'Achimota, Accra' },
     address: 'Achimota, Accra'
@@ -114,7 +114,7 @@ export const seedStudents: Student[] = [
   },
   {
     id: 'stu_012', studentId: 'ADV-2025-012', firstName: 'Adwoa', lastName: 'Kyei',
-    dateOfBirth: '2008-10-30T00:00:00.000Z', gender: 'Female', classLevel: 'SS 2',
+    dateOfBirth: '2008-10-30T00:00:00.000Z', gender: 'Female', classLevel: 'Grade 9',
     admissionDate: '2023-09-01T00:00:00.000Z', status: 'active',
     guardian: { name: 'Emmanuel Kyei', relationship: 'Father', phone: '027-333-6666', address: 'Dzorwulu, Accra' },
     address: 'Dzorwulu, Accra'

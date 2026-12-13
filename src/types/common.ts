@@ -35,8 +35,7 @@ export const CLASS_LEVELS = [
   'Nursery 1', 'Nursery 2',
   'KG 1', 'KG 2',
   'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6',
-  'Grade 7', 'Grade 8', 'Grade 9',
-  'SS 1', 'SS 2', 'SS 3'
+  'Grade 7', 'Grade 8', 'Grade 9'
 ] as const;
 export type ClassLevel = typeof CLASS_LEVELS[number];
 

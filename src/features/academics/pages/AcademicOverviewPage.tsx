@@ -10,7 +10,6 @@ const CLASS_AVERAGES = [
   { class: 'Grade 6', average: 75 },
   { class: 'Grade 7', average: 68 },
   { class: 'Grade 8', average: 64 },
-  { class: 'SS 1', average: 70 }
 ];
 
 export default function AcademicOverviewPage() {

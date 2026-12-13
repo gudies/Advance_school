@@ -88,7 +88,7 @@ export function useCommunication() {
         {
           id: 'evt_1',
           title: 'Mid-Term Examinations',
-          description: 'Mid-Term assessments for all JHS and SS levels.',
+          description: 'Mid-Term assessments for all Grade 7 to 9 classes.',
           startDate: new Date(new Date().setDate(new Date().getDate() + 10)).toISOString().split('T')[0],
           endDate: new Date(new Date().setDate(new Date().getDate() + 14)).toISOString().split('T')[0],
           category: 'academic',
