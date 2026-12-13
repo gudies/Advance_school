@@ -1,3 +1,4 @@
+import { isCloud } from '../../../services/cloud';
 import { useState, useMemo } from 'react';
 import { useStaff } from '../hooks/useStaff';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
@@ -30,6 +31,8 @@ export default function DepartmentsPage() {
         { id: 'dept_005', name: 'Library & Media Services', headId: 'stf_007', description: 'Knowledge center management, digital resources, audio-visual materials, and archiving.' },
         { id: 'dept_006', name: 'Facilities & Logistics', headId: 'stf_008', description: 'Auxiliary operations, campus security, cleaning, logistics, utility and maintenance.' }
       ];
+      // The sample heads of department do not exist in the school database
+      if (isCloud) seed.forEach(x => { x.headId = ''; });
       seed.forEach(x => adapter.create(x));
       return seed;
     }

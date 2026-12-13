@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { AuthState, User, LoginCredentials } from '../types/auth';
+import { isCloud, signIn, clearSession, dbRequest } from '../services/cloud';
+import { pullAll, clearLocalRecords } from '../services/adapters/firebaseSync';
 
 interface AuthStore extends AuthState {
   login: (credentials: LoginCredentials) => Promise<void>;
@@ -8,7 +10,23 @@ interface AuthStore extends AuthState {
   setUser: (user: User) => void;
 }
 
-// Mock auth check against seed users
+const STAFF_ROLES = ['super_admin', 'admin', 'teacher'];
+
+const cloudLogin = async ({ email, password }: LoginCredentials): Promise<User> => {
+  const uid = await signIn(email, password ?? '');
+  try {
+    const profile = await dbRequest(`profiles/${uid}`);
+    if (!profile || profile.status !== 'active') throw new Error('This login has not been given access yet. Ask the school administrator.');
+    if (!STAFF_ROLES.includes(profile.role)) throw new Error('Parent and student accounts are not open yet.');
+    await pullAll();
+    return { ...profile, id: uid, permissions: profile.permissions ?? [] };
+  } catch (error) {
+    clearSession();
+    throw error;
+  }
+};
+
+// Demo mode only: check against the sample users
 const checkCredentials = async (credentials: LoginCredentials): Promise<User> => {
   // Simulate network delay
   await new Promise((resolve) => setTimeout(resolve, 800));
@@ -35,7 +53,7 @@ export const useAuthStore = create<AuthStore>()(
       login: async (credentials) => {
         set({ isLoading: true, error: null });
         try {
-          const user = await checkCredentials(credentials);
+          const user = await (isCloud ? cloudLogin : checkCredentials)(credentials);
           set({ user, isAuthenticated: true, isLoading: false });
         } catch (error) {
           const errMsg = error instanceof Error ? error.message : 'Invalid email or password';
@@ -44,6 +62,11 @@ export const useAuthStore = create<AuthStore>()(
       },
 
       logout: () => {
+        if (isCloud) {
+          // Leave no school records behind on a shared computer
+          clearSession();
+          clearLocalRecords();
+        }
         set({ user: null, isAuthenticated: false });
       },
 

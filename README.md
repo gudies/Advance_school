@@ -3,18 +3,29 @@
 Record keeping for students, staff, attendance, academics and school communication.
 It has no financial features.
 
-**Demo only for now:** logins are placeholders checked in the browser. Do not enter real
-pupils' or staff records until real sign-in and database rules are in place.
-
 ## Run it
 
     npm ci
-    npm run dev
+    npm run dev       # local demo with sample records
+    npm run build     # real app, using the Firebase project in .env.production
 
-## Publish a demo on Firebase Hosting (free Spark plan)
+## One-time Firebase setup
 
-Leave `.env` absent, so that data stays in each visitor's browser.
+1. Authentication: enable Email/Password and add the first user.
+2. Realtime Database: publish `database.rules.json` on the Rules tab.
+3. Realtime Database, Data tab: add `profiles/<that user's UID>` with
+   `firstName`, `lastName`, `email`, `role` = `super_admin`, `status` = `active`.
 
-    npm run build
+Further staff are added in the app under Admin Panel, User Management.
+A teacher also needs a staff record with the same email address.
+
+## Publish
+
     npx firebase-tools login
-    npx firebase-tools deploy --only hosting --project YOUR_PROJECT_ID
+    npm run build
+    npx firebase-tools deploy --project camied-behills-records
+
+## Limits today
+
+- Parent and student accounts are switched off until records can be protected one by one.
+- A screen shows other people's changes after a reload.

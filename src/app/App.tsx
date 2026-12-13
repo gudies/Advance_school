@@ -13,30 +13,13 @@ import { StudentDashboardPage, MyResultsPage, MyAttendancePage, StudentAssignmen
 import { AnnouncementsPage, MessagingPage, EventsPage } from '../features/communication';
 import { ToastContainer } from '../components/feedback/Toast';
 import { ConfirmationModal } from '../components/feedback/ConfirmationModal';
-import { isFirebaseConfigured, pullAndHydrateAll } from '../services/adapters/firebaseSync';
-
-const DB_KEYS = [
-  'advance_users',
-  'advance_students',
-  'advance_staff',
-  'advance_staff_attendance',
-  'advance_assessments',
-  'advance_exam_results',
-  'advance_student_attendance',
-  'advance_announcements',
-  'advance_messages',
-  'advance_conversations',
-  'advance_events',
-  'advance_leave_requests',
-  'advance_settings',
-  'advance_activity_logs',
-  'advance_departments',
-  'advance_assignments',
-  'advance_submissions',
-];
+import { pullAll } from '../services/adapters/firebaseSync';
+import { isCloud, hasSession } from '../services/cloud';
+import { useAuthStore } from '../stores/authStore';
 
 export default function App() {
-  const [isSyncing, setIsSyncing] = useState(() => isFirebaseConfigured());
+  // A returning user gets a fresh copy of the records before any page renders
+  const [isSyncing, setIsSyncing] = useState(() => isCloud && useAuthStore.getState().isAuthenticated);
 
   useEffect(() => {
     if (!isSyncing) return;
@@ -44,9 +27,11 @@ export default function App() {
     let active = true;
     async function performStartupSync() {
       try {
-        await pullAndHydrateAll(DB_KEYS);
+        if (!hasSession()) throw new Error('No session');
+        await pullAll();
       } catch (error) {
-        console.error('Failed to sync with remote database on startup:', error);
+        console.error('Failed to load school records:', error);
+        useAuthStore.getState().logout();
       } finally {
         if (active) {
           setIsSyncing(false);
@@ -64,9 +49,9 @@ export default function App() {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-slate-900 text-white p-6">
         <div className="w-16 h-16 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-6"></div>
-        <h1 className="text-2xl font-bold tracking-tight mb-2">Synchronizing Cloud Database</h1>
+        <h1 className="text-2xl font-bold tracking-tight mb-2">Loading School Records</h1>
         <p className="text-slate-400 max-w-sm text-center">
-          Retrieving school records from your free Firebase database. This will take just a moment...
+          This will take just a moment...
         </p>
       </div>
     );

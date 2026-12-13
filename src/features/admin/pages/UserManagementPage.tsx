@@ -10,6 +10,7 @@ import { Badge } from '../../../components/ui/Badge';
 import { Modal } from '../../../components/ui/Modal';
 import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
+import { isCloud } from '../../../services/cloud';
 import { User, UserRole, Permission } from '../../../types/auth';
 import { UserPlus, Edit2, ShieldAlert, CheckCircle, XCircle } from 'lucide-react';
 
@@ -19,7 +20,8 @@ const ROLE_OPTIONS = [
   { value: 'teacher', label: 'Teacher' },
   { value: 'parent', label: 'Parent' },
   { value: 'student', label: 'Student' }
-];
+// Parent and student accounts are not open yet with the school database
+].filter((r) => !isCloud || !['parent', 'student'].includes(r.value));
 
 const ALL_PERMISSIONS: { value: Permission; label: string }[] = [
   { value: 'manage_users', label: 'Manage Users' },
@@ -86,7 +88,7 @@ export default function UserManagementPage() {
     );
   };
 
-  const handleSaveUser = (e: React.FormEvent) => {
+  const handleSaveUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUser) return;
 
@@ -119,8 +121,8 @@ export default function UserManagementPage() {
           status: 'active',
           permissions: selectedPermissions
         };
-        createUser(newUser, currentUser.id, `${currentUser.firstName} ${currentUser.lastName}`);
-        addToast({ type: 'success', message: 'User created successfully!' });
+        await createUser(newUser, currentUser.id, `${currentUser.firstName} ${currentUser.lastName}`);
+        addToast({ type: 'success', message: isCloud ? 'User created. They have been emailed a link to set a password.' : 'User created successfully!' });
       }
       setIsModalOpen(false);
     } catch (err) {

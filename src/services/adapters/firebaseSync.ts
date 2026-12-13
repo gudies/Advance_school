@@ -1,87 +1,70 @@
-export const getFirebaseUrl = (): string | undefined => {
-  const url = import.meta.env.VITE_FIREBASE_DB_URL;
-  if (!url) return undefined;
-  return url.endsWith('/') ? url.slice(0, -1) : url;
-};
+import { dbRequest, isCloud } from '../cloud';
+import { useNotificationStore } from '../../stores/notificationStore';
 
-export const isFirebaseConfigured = (): boolean => {
-  return !!getFirebaseUrl();
-};
+export const COLLECTIONS = [
+  'advance_users',
+  'advance_students',
+  'advance_staff',
+  'advance_staff_attendance',
+  'advance_assessments',
+  'advance_exam_results',
+  'advance_student_attendance',
+  'advance_announcements',
+  'advance_messages',
+  'advance_conversations',
+  'advance_events',
+  'advance_leave_requests',
+  'advance_settings',
+  'advance_activity_logs',
+  'advance_departments',
+  'advance_assignments',
+  'advance_submissions',
+];
 
-export const getFirebaseUrlForNode = (key: string): string | undefined => {
-  const baseUrl = getFirebaseUrl();
-  if (!baseUrl) return undefined;
-  const namespace = import.meta.env.VITE_FIREBASE_NAMESPACE || '';
-  const prefix = namespace ? `${namespace}/` : '';
-  return `${baseUrl}/${prefix}${key}.json`;
-};
+type Row = { id: string; timestamp?: string; createdAt?: string; permissions?: unknown[] };
 
-export async function pushToFirebase(key: string, data: unknown): Promise<void> {
-  const url = getFirebaseUrlForNode(key);
-  if (!url) return;
+// User accounts live under /profiles, which the database rules use to decide access.
+const remotePath = (key: string) => (key === 'advance_users' ? 'profiles' : key);
 
-  try {
-    const response = await fetch(url, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    });
+let queue: Promise<unknown> = Promise.resolve();
 
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-  } catch (error) {
-    console.error(`Firebase Sync failed for key [${key}]:`, error);
-  }
-}
-
-export async function pullFromFirebase(key: string): Promise<unknown> {
-  const url = getFirebaseUrlForNode(key);
-  if (!url) return null;
-
-  try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error(`Firebase Pull failed for key [${key}]:`, error);
-    return null;
-  }
-}
-
-/**
- * Downloads all known collections from Firebase and hydrates localStorage.
- * If Firebase has no data for a collection, pushes the local seed data up.
- */
-export async function pullAndHydrateAll(keys: string[]): Promise<void> {
-  if (!isFirebaseConfigured()) return;
-
-  const promises = keys.map(async (key) => {
-    const data = await pullFromFirebase(key);
-    if (data !== null) {
-      localStorage.setItem(key, JSON.stringify(data));
-    } else {
-      // Sync local seed data up to Firebase if Firebase is empty for this node
-      const localData = localStorage.getItem(key);
-      if (localData) {
-        try {
-          const parsed = JSON.parse(localData);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            await pushToFirebase(key, parsed);
-          } else if (parsed && typeof parsed === 'object') {
-            await pushToFirebase(key, parsed);
-          }
-        } catch (error) {
-          console.error(`Failed to push local seed data for key [${key}] to Firebase:`, error);
-        }
-      }
-    }
+/** Sends only the records that changed, so one device cannot overwrite another's whole list. */
+export function pushChanges(key: string, before: Row[], after: Row[]): void {
+  if (!isCloud) return;
+  const old = new Map(before.map((item) => [item.id, JSON.stringify(item)]));
+  const changes: Record<string, Row | null> = {};
+  after.forEach((item) => {
+    if (old.get(item.id) !== JSON.stringify(item)) changes[item.id] = item;
+    old.delete(item.id);
   });
+  old.forEach((_, id) => { changes[id] = null; });
 
-  await Promise.all(promises);
+  Object.entries(changes).forEach(([id, value]) => {
+    queue = queue
+      .then(() => dbRequest(`${remotePath(key)}/${id}`, value ? 'PUT' : 'DELETE', value ?? undefined))
+      .catch((error) => {
+        console.error(`Could not save ${key}/${id}:`, error);
+        useNotificationStore.getState().addToast({
+          type: 'error',
+          title: 'Not saved',
+          message: 'A change did not reach the school database. Check your connection and permissions, then reload and try again.',
+          duration: 0,
+        });
+      });
+  });
 }
+
+/** Replaces the local copy with the database. Throws if anything cannot be read. */
+export async function pullAll(): Promise<void> {
+  await queue;
+  const results = await Promise.all(COLLECTIONS.map((key) => dbRequest(remotePath(key))));
+  COLLECTIONS.forEach((key, i) => {
+    const rows = Object.entries<Row>(results[i] ?? {}).map(([id, row]) => ({ ...row, id }));
+    rows.sort((a, b) => String(a.timestamp ?? a.createdAt ?? '').localeCompare(String(b.timestamp ?? b.createdAt ?? '')));
+    // The database drops empty lists, so restore them.
+    if (key === 'advance_users') rows.forEach((row) => { row.permissions ??= []; });
+    localStorage.setItem(key, JSON.stringify(rows));
+  });
+}
+
+export const clearLocalRecords = () => COLLECTIONS.forEach((key) => localStorage.removeItem(key));

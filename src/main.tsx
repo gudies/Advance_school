@@ -4,9 +4,10 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './app/App.tsx';
 import './styles/globals.css';
 import { initializeSeedData } from './data/seedData';
+import { isCloud } from './services/cloud';
 
-// Initialize mock database
-initializeSeedData();
+// Sample records are for the demo only, never for the real database
+if (!isCloud) initializeSeedData();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

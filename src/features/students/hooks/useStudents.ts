@@ -19,7 +19,7 @@ export function useStudents() {
     const studentId = `ADV-2025-${String(nextIdNum).padStart(3, '0')}`;
     const newStudent: Student = {
       ...studentData,
-      id: `stu_${String(nextIdNum).padStart(3, '0')}`,
+      id: `stu_${crypto.randomUUID()}`,
       studentId,
       status: 'enrolled',
       admissionDate: new Date().toISOString(),
@@ -36,7 +36,7 @@ export function useStudents() {
     const studentId = `ADV-APP-${String(nextIdNum).padStart(3, '0')}`;
     const newStudent: Student = {
       ...studentData,
-      id: `stu_${String(nextIdNum).padStart(3, '0')}`,
+      id: `stu_${crypto.randomUUID()}`,
       studentId,
       status: 'applied',
       admissionDate: new Date().toISOString(),

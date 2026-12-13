@@ -1,3 +1,4 @@
+import { isCloud } from '../../../services/cloud';
 import { useState, useMemo } from 'react';
 import { useStaff } from '../hooks/useStaff';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
@@ -19,7 +20,7 @@ export default function LeaveManagementPage() {
 
   const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(() => {
     const list = adapter.getAll();
-    if (list.length === 0) {
+    if (!isCloud && list.length === 0) {
       const seed: LeaveRequest[] = [
         {
           id: 'leave_1',

@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo } from 'react';
 import { LocalStorageAdapter } from '../../../services/adapters/localStorageAdapter';
+import { isCloud, createLogin } from '../../../services/cloud';
 import { User } from '../../../types/auth';
 import { ClassLevel, Term } from '../../../types/common';
 import { LeaveRequest } from '../../../types/staff';
@@ -74,9 +75,10 @@ export function useAdmin() {
     refreshLogs();
   }, [logsAdapter, refreshLogs]);
 
-  const createUser = useCallback((newUser: Omit<User, 'createdAt'>, actorId: string, actorName: string) => {
+  const createUser = useCallback(async (newUser: Omit<User, 'createdAt'>, actorId: string, actorName: string) => {
     const user: User = {
       ...newUser,
+      id: isCloud ? await createLogin(newUser.email) : newUser.id,
       createdAt: new Date().toISOString()
     };
     usersAdapter.create(user);

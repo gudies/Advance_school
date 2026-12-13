@@ -1,3 +1,4 @@
+import { isCloud } from '../../../../services/cloud';
 import { useState, useMemo } from 'react';
 import { PageWrapper } from '../../../../components/layout/PageWrapper';
 import { Card, CardBody, CardHeader, CardTitle } from '../../../../components/ui/Card';
@@ -31,7 +32,7 @@ export default function TeacherAssignmentsPage() {
 
   const [assignments, setAssignments] = useState<Assignment[]>(() => {
     const list = adapter.getAll();
-    if (list.length === 0) {
+    if (!isCloud && list.length === 0) {
       const seed: Assignment[] = [
         {
           id: 'asg_1',

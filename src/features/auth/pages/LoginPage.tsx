@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { isCloud, sendPasswordEmail } from '../../../services/cloud';
+import { useNotificationStore } from '../../../stores/notificationStore';
 import { useAuthStore } from '../../../stores/authStore';
 import { UserRole } from '../../../types/auth';
 import { Button } from '../../../components/ui/Button';
@@ -38,6 +40,17 @@ export default function LoginPage() {
         default:
           navigate('/dashboard');
       }
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    const addToast = useNotificationStore.getState().addToast;
+    if (!email) return addToast({ type: 'error', message: 'Enter your email address first.' });
+    try {
+      await sendPasswordEmail(email);
+      addToast({ type: 'success', message: 'If that email has a login, a reset link has been sent.' });
+    } catch (err) {
+      addToast({ type: 'error', message: err instanceof Error ? err.message : 'Could not send the email.' });
     }
   };
 
@@ -84,7 +97,7 @@ export default function LoginPage() {
           </p>
           
           {/* Quick Demo Access Card */}
-          <div className="mt-8 p-6 bg-white/65 dark:bg-slate-900/60 backdrop-blur-md rounded-2xl border border-slate-200/50 dark:border-slate-800/50 shadow-sm max-w-md">
+          {!isCloud && <div className="mt-8 p-6 bg-white/65 dark:bg-slate-900/60 backdrop-blur-md rounded-2xl border border-slate-200/50 dark:border-slate-800/50 shadow-sm max-w-md">
             <h3 className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-1.5">
               <BookOpen size={12} />
               Quick Demo Access Accounts
@@ -119,7 +132,7 @@ export default function LoginPage() {
                 <GraduationCap size={12} className="text-sky-500" /> Student Demo
               </button>
             </div>
-          </div>
+          </div>}
         </div>
 
         {/* Right column - Login Form Card */}
@@ -166,7 +179,13 @@ export default function LoginPage() {
                   required
                 />
                 
-                <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">Forgot your password? Ask the school administrator.</p>
+                {isCloud ? (
+                  <button type="button" onClick={handleForgotPassword} className="mb-4 text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">
+                    Forgot password?
+                  </button>
+                ) : (
+                  <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">Demo mode: use the quick access accounts.</p>
+                )}
 
                 <Button 
                   type="submit" 
@@ -180,7 +199,7 @@ export default function LoginPage() {
               </form>
 
               {/* Mobile-only Quick Demo Access Drawer */}
-              <div className="block md:hidden mt-6 pt-5 border-t border-slate-200/50 dark:border-slate-800/50">
+              {!isCloud && <div className="block md:hidden mt-6 pt-5 border-t border-slate-200/50 dark:border-slate-800/50">
                 <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest text-center mb-3">
                   Quick Demo Access Accounts
                 </p>
@@ -190,7 +209,7 @@ export default function LoginPage() {
                   <Button variant="secondary" size="sm" className="text-[10px] py-1.5" onClick={() => autofillDemo('parent')}>Parent</Button>
                   <Button variant="secondary" size="sm" className="text-[10px] py-1.5" onClick={() => autofillDemo('student')}>Student</Button>
                 </div>
-              </div>
+              </div>}
             </CardBody>
           </Card>
         </div>

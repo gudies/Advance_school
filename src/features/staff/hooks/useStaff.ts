@@ -19,7 +19,7 @@ export function useStaff() {
     const staffId = `STF-${String(nextIdNum).padStart(3, '0')}`;
     const newStaff: Staff = {
       ...staffData,
-      id: `stf_${String(nextIdNum).padStart(3, '0')}`,
+      id: `stf_${crypto.randomUUID()}`,
       staffId,
       status: 'active',
       dateOfEmployment: new Date().toISOString(),

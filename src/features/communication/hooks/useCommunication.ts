@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo } from 'react';
 import { LocalStorageAdapter } from '../../../services/adapters/localStorageAdapter';
+import { isCloud } from '../../../services/cloud';
 import { Announcement, Message, Conversation, SchoolEvent } from '../../../types/communication';
 
 export function useCommunication() {
@@ -10,7 +11,7 @@ export function useCommunication() {
 
   const [announcements, setAnnouncements] = useState<Announcement[]>(() => {
     const all = announcementAdapter.getAll();
-    if (all.length === 0) {
+    if (!isCloud && all.length === 0) {
       // Seed default announcements
       const seed: Announcement[] = [
         {
@@ -42,7 +43,7 @@ export function useCommunication() {
 
   const [conversations, setConversations] = useState<Conversation[]>(() => {
     const all = conversationAdapter.getAll();
-    if (all.length === 0) {
+    if (!isCloud && all.length === 0) {
       const seed: Conversation[] = [
         {
           id: 'conv_1',
@@ -63,7 +64,7 @@ export function useCommunication() {
 
   const [messages, setMessages] = useState<Message[]>(() => {
     const all = messageAdapter.getAll();
-    if (all.length === 0) {
+    if (!isCloud && all.length === 0) {
       const seed: Message[] = [
         {
           id: 'msg_1',
@@ -82,7 +83,7 @@ export function useCommunication() {
 
   const [events, setEvents] = useState<SchoolEvent[]>(() => {
     const all = eventAdapter.getAll();
-    if (all.length === 0) {
+    if (!isCloud && all.length === 0) {
       const seed: SchoolEvent[] = [
         {
           id: 'evt_1',

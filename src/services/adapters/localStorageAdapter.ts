@@ -1,5 +1,5 @@
 import { IBaseRepository } from '../repositories/baseRepository';
-import { pushToFirebase } from './firebaseSync';
+import { pushChanges } from './firebaseSync';
 
 export class LocalStorageAdapter<T extends { id: string }> implements IBaseRepository<T> {
   private storageKey: string;
@@ -20,9 +20,10 @@ export class LocalStorageAdapter<T extends { id: string }> implements IBaseRepos
 
   private saveItems(items: T[]): void {
     try {
+      const before = this.getItems();
       localStorage.setItem(this.storageKey, JSON.stringify(items));
-      // Background sync to remote cloud database (non-blocking)
-      pushToFirebase(this.storageKey, items);
+      // Background sync to the school database (non-blocking)
+      pushChanges(this.storageKey, before, items);
     } catch (error) {
       console.error(`Error saving to localStorage [${this.storageKey}]:`, error);
     }
