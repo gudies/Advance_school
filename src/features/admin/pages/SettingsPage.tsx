@@ -143,7 +143,7 @@ export default function SettingsPage() {
                   required
                 />
                 <div className="p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 rounded-xl text-amber-800 dark:text-amber-300 text-sm">
-                  <strong>Important Notice:</strong> Modifying the active academic term affects invoicing, fee schedules, exam records, and student report card calculations globally across the portal.
+                  <strong>Important Notice:</strong> Modifying the active academic term affects exam records, and student report card calculations globally across the portal.
                 </div>
               </CardBody>
             </Card>

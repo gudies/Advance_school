@@ -28,42 +28,12 @@ export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
       { label: 'Leave Management', path: '/staff/leave', icon: 'CalendarOff' },
       { label: 'Departments', path: '/staff/departments', icon: 'Building2' },
     ]},
-    { label: 'Fee Management', path: '/fees', icon: 'Wallet', children: [
-      { label: 'Overview', path: '/fees', icon: 'BarChart3' },
-      { label: 'Fee Setup', path: '/fees/setup', icon: 'Settings' },
-      { label: 'Payments', path: '/fees/payments', icon: 'CreditCard' },
-      { label: 'Outstanding', path: '/fees/outstanding', icon: 'AlertCircle' },
-    ]},
-    { label: 'Finance', path: '/finance', icon: 'DollarSign', children: [
-      { label: 'Dashboard', path: '/finance', icon: 'BarChart3' },
-      { label: 'Invoices', path: '/finance/invoices', icon: 'FileText' },
-      { label: 'Income', path: '/finance/income', icon: 'TrendingUp' },
-      { label: 'Expenses', path: '/finance/expenses', icon: 'TrendingDown' },
-      { label: 'Budget', path: '/finance/budget', icon: 'PieChart' },
-    ]},
-    { label: 'Expenditure', path: '/expenditure', icon: 'Receipt', children: [
-      { label: 'Overview', path: '/expenditure', icon: 'BarChart3' },
-      { label: 'Record Expense', path: '/expenditure/record', icon: 'Plus' },
-      { label: 'Procurement', path: '/expenditure/procurement', icon: 'ShoppingCart' },
-      { label: 'Approvals', path: '/expenditure/approvals', icon: 'CheckCircle' },
-    ]},
-    { label: 'Payroll', path: '/payroll', icon: 'Banknote', children: [
-      { label: 'Dashboard', path: '/payroll', icon: 'BarChart3' },
-      { label: 'Payslips', path: '/payroll/payslips', icon: 'FileText' },
-      { label: 'History', path: '/payroll/history', icon: 'Clock' },
-    ]},
     { label: 'Academics', path: '/academics', icon: 'BookOpen', children: [
       { label: 'Overview', path: '/academics', icon: 'BarChart3' },
       { label: 'Exam Results', path: '/academics/results', icon: 'ClipboardList' },
       { label: 'Report Cards', path: '/academics/report-cards', icon: 'FileText' },
       { label: 'Assessments', path: '/academics/assessments', icon: 'PenTool' },
       { label: 'Attendance', path: '/academics/attendance', icon: 'CalendarCheck' },
-    ]},
-    { label: 'Canteen', path: '/canteen', icon: 'UtensilsCrossed', children: [
-      { label: 'Dashboard', path: '/canteen', icon: 'BarChart3' },
-      { label: 'Menu', path: '/canteen/menu', icon: 'Book' },
-      { label: 'Sales', path: '/canteen/sales', icon: 'ShoppingBag' },
-      { label: 'Inventory', path: '/canteen/inventory', icon: 'Package' },
     ]},
     { label: 'Communication', path: '/communication', icon: 'MessageSquare', children: [
       { label: 'Announcements', path: '/communication/announcements', icon: 'Megaphone' },
@@ -72,8 +42,6 @@ export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
     ]},
     { label: 'Reports', path: '/reports', icon: 'FileBarChart', children: [
       { label: 'Academic', path: '/reports/academic', icon: 'BookOpen' },
-      { label: 'Financial', path: '/reports/financial', icon: 'DollarSign' },
-      { label: 'Fee Payments', path: '/reports/fee-payments', icon: 'Wallet' },
       { label: 'Audit', path: '/reports/audit', icon: 'Shield' },
     ]},
   ],
@@ -81,8 +49,6 @@ export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
     { label: 'Dashboard', path: '/dashboard', icon: 'LayoutDashboard' },
     { label: 'Students', path: '/students', icon: 'GraduationCap' },
     { label: 'Staff', path: '/staff', icon: 'Briefcase' },
-    { label: 'Fee Management', path: '/fees', icon: 'Wallet' },
-    { label: 'Finance', path: '/finance', icon: 'DollarSign' },
     { label: 'Academics', path: '/academics', icon: 'BookOpen' },
     { label: 'Communication', path: '/communication', icon: 'MessageSquare' },
     { label: 'Reports', path: '/reports', icon: 'FileBarChart' },
@@ -94,13 +60,11 @@ export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
     { label: 'Timetable', path: '/teacher/timetable', icon: 'Clock' },
     { label: 'Assignments', path: '/teacher/assignments', icon: 'PenTool' },
     { label: 'Messages', path: '/teacher/messages', icon: 'MessageSquare' },
-    { label: 'My Payslip', path: '/teacher/payslip', icon: 'Banknote' },
   ],
   parent: [
     { label: 'Dashboard', path: '/parent', icon: 'LayoutDashboard' },
     { label: 'Performance', path: '/parent/performance', icon: 'TrendingUp' },
     { label: 'Attendance', path: '/parent/attendance', icon: 'CalendarCheck' },
-    { label: 'Fee Payment', path: '/parent/fees', icon: 'Wallet' },
     { label: 'Messages', path: '/parent/messages', icon: 'MessageSquare' },
     { label: 'Announcements', path: '/parent/announcements', icon: 'Megaphone' },
   ],
@@ -112,6 +76,25 @@ export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
     { label: 'Attendance', path: '/student/attendance', icon: 'CalendarCheck' },
     { label: 'Announcements', path: '/student/announcements', icon: 'Megaphone' },
   ],
+};
+
+export const ROLE_HOME: Record<UserRole, string> = {
+  super_admin: '/dashboard',
+  admin: '/dashboard',
+  teacher: '/teacher',
+  parent: '/parent',
+  student: '/student',
+};
+
+const OFFICE_SECTIONS = ['dashboard', 'students', 'staff', 'academics', 'reports', 'communication'];
+
+/** Top-level URL sections each role may open. */
+export const ROLE_SECTIONS: Record<UserRole, string[]> = {
+  super_admin: [...OFFICE_SECTIONS, 'admin'],
+  admin: OFFICE_SECTIONS,
+  teacher: ['teacher'],
+  parent: ['parent'],
+  student: ['student'],
 };
 
 export const ROLE_LABELS: Record<UserRole, string> = {

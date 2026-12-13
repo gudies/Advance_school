@@ -34,7 +34,7 @@ export default function MarkAttendancePage() {
     const tempStudentAdapter = new LocalStorageAdapter<Student>('advance_students');
     const classStudents = tempStudentAdapter.getAll().filter(s => s.classLevel === 'JHS 1' && s.status === 'active');
     
-    const tempAttendanceAdapter = new LocalStorageAdapter<AttendanceRecord>('advance_attendance');
+    const tempAttendanceAdapter = new LocalStorageAdapter<AttendanceRecord>('advance_student_attendance');
     const existing = tempAttendanceAdapter.getAll().filter(a => a.date === initialDate);
 
     const initialEntries: Record<string, { status: AttendanceRecord['status']; notes: string }> = {};

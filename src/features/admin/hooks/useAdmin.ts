@@ -3,7 +3,6 @@ import { LocalStorageAdapter } from '../../../services/adapters/localStorageAdap
 import { User } from '../../../types/auth';
 import { ClassLevel, Term } from '../../../types/common';
 import { LeaveRequest } from '../../../types/staff';
-import { Expense } from '../../../types/finance';
 
 export interface SchoolSettings {
   id: string;
@@ -39,13 +38,11 @@ const DEFAULT_SETTINGS: SchoolSettings = {
 export function useAdmin() {
   const usersAdapter = useMemo(() => new LocalStorageAdapter<User>('advance_users'), []);
   const leaveAdapter = useMemo(() => new LocalStorageAdapter<LeaveRequest>('advance_leave_requests'), []);
-  const expenseAdapter = useMemo(() => new LocalStorageAdapter<Expense>('advance_expenses'), []);
   const settingsAdapter = useMemo(() => new LocalStorageAdapter<SchoolSettings>('advance_settings'), []);
   const logsAdapter = useMemo(() => new LocalStorageAdapter<ActivityLog>('advance_activity_logs'), []);
 
   const [users, setUsers] = useState<User[]>(() => usersAdapter.getAll());
   const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(() => leaveAdapter.getAll());
-  const [expenses, setExpenses] = useState<Expense[]>(() => expenseAdapter.getAll());
   const [settings, setSettings] = useState<SchoolSettings>(() => {
     const all = settingsAdapter.getAll();
     return all.length > 0 ? all[0] : DEFAULT_SETTINGS;
@@ -59,10 +56,6 @@ export function useAdmin() {
   const refreshLeaveRequests = useCallback(() => {
     setLeaveRequests(leaveAdapter.getAll());
   }, [leaveAdapter]);
-
-  const refreshExpenses = useCallback(() => {
-    setExpenses(expenseAdapter.getAll());
-  }, [expenseAdapter]);
 
   const refreshLogs = useCallback(() => {
     setLogs(logsAdapter.getAll().sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
@@ -115,7 +108,6 @@ export function useAdmin() {
     } else {
       settingsAdapter.create(newSettings);
     }
-    localStorage.setItem('advance_settings', JSON.stringify([newSettings]));
     setSettings(newSettings);
     logActivity(actorId, actorName, 'UPDATE_SETTINGS', `Updated global school settings: Term=${newSettings.activeTerm}, Year=${newSettings.academicYear}`);
   }, [settingsAdapter, logActivity]);
@@ -147,37 +139,9 @@ export function useAdmin() {
     }
   }, [leaveAdapter, logActivity, refreshLeaveRequests]);
 
-  const approveExpense = useCallback((expenseId: string, actorId: string, actorName: string) => {
-    const exp = expenseAdapter.getById(expenseId);
-    if (exp) {
-      const updated: Expense = {
-        ...exp,
-        status: 'approved',
-        approvedBy: actorId
-      };
-      expenseAdapter.update(expenseId, updated);
-      logActivity(actorId, actorName, 'APPROVE_EXPENSE', `Approved expense of GH₵${exp.amount} for ${exp.description}`);
-      refreshExpenses();
-    }
-  }, [expenseAdapter, logActivity, refreshExpenses]);
-
-  const rejectExpense = useCallback((expenseId: string, actorId: string, actorName: string) => {
-    const exp = expenseAdapter.getById(expenseId);
-    if (exp) {
-      const updated: Expense = {
-        ...exp,
-        status: 'rejected'
-      };
-      expenseAdapter.update(expenseId, updated);
-      logActivity(actorId, actorName, 'REJECT_EXPENSE', `Rejected expense of GH₵${exp.amount} for ${exp.description}`);
-      refreshExpenses();
-    }
-  }, [expenseAdapter, logActivity, refreshExpenses]);
-
   return {
     users,
     leaveRequests,
-    expenses,
     settings,
     logs,
     createUser,
@@ -186,12 +150,9 @@ export function useAdmin() {
     saveSettings,
     approveLeave,
     rejectLeave,
-    approveExpense,
-    rejectExpense,
     logActivity,
     refreshUsers,
     refreshLeaveRequests,
-    refreshExpenses,
     refreshLogs
   };
 }

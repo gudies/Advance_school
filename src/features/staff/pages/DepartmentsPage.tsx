@@ -10,9 +10,9 @@ import { DataTable, Column } from '../../../components/data-display/DataTable';
 import { EmptyState } from '../../../components/data-display/EmptyState';
 import { StatCard } from '../../../components/data-display/StatCard';
 import { LocalStorageAdapter } from '../../../services/adapters/localStorageAdapter';
-import { Department, CURRENCY_SYMBOL } from '../../../types';
+import { Department } from '../../../types';
 import { useNotificationStore } from '../../../stores/notificationStore';
-import { Building2, Plus, Users, Wallet, ShieldAlert, Award } from 'lucide-react';
+import { Building2, Plus, Users, ShieldAlert, Award } from 'lucide-react';
 
 export default function DepartmentsPage() {
   const { staffList } = useStaff();
@@ -26,7 +26,7 @@ export default function DepartmentsPage() {
         { id: 'dept_001', name: 'Academic & Humanities', headId: 'stf_001', description: 'Teaching faculty responsible for standard core courses, humanities, languages, and curriculum.' },
         { id: 'dept_002', name: 'General Administration', headId: 'stf_002', description: 'Management of school administrative operations, registry, admissions, and compliance.' },
         { id: 'dept_003', name: 'Sciences & ICT', headId: 'stf_004', description: 'STEM faculty, computer laboratory managers, and practical sciences instructors.' },
-        { id: 'dept_004', name: 'Accounts & Finance', headId: 'stf_005', description: 'Bursar office managing invoices, payroll operations, canteen sales audit, and budgets.' },
+        { id: 'dept_004', name: 'School Office', headId: 'stf_005', description: 'School office handling records and correspondence.' },
         { id: 'dept_005', name: 'Library & Media Services', headId: 'stf_007', description: 'Knowledge center management, digital resources, audio-visual materials, and archiving.' },
         { id: 'dept_006', name: 'Facilities & Logistics', headId: 'stf_008', description: 'Auxiliary operations, campus security, cleaning, logistics, utility and maintenance.' }
       ];
@@ -77,12 +77,6 @@ export default function DepartmentsPage() {
     return staffList.filter(s => s.departmentId === deptId).length;
   };
 
-  const getMonthlyPayrollBudget = (deptId: string) => {
-    return staffList
-      .filter(s => s.departmentId === deptId && s.status === 'active')
-      .reduce((acc, s) => acc + s.salary, 0);
-  };
-
   const getHeadName = (headId?: string) => {
     if (!headId) return 'Not Assigned';
     const s = staffList.find(x => x.id === headId);
@@ -90,12 +84,10 @@ export default function DepartmentsPage() {
   };
 
   const stats = useMemo(() => {
-    const totalPayroll = staffList.filter(s => s.status === 'active').reduce((acc, s) => acc + s.salary, 0);
     const totalStaff = staffList.length;
     return {
       totalDepts: departments.length,
       totalStaff,
-      totalPayroll,
       avgStaff: departments.length > 0 ? (totalStaff / departments.length).toFixed(1) : '0'
     };
   }, [departments, staffList]);
@@ -134,22 +126,13 @@ export default function DepartmentsPage() {
       cell: (row) => (
         <span className="font-bold text-slate-900 dark:text-white">{getStaffCount(row.id)} employees</span>
       )
-    },
-    {
-      header: 'Payroll Budget (Monthly)',
-      accessorKey: 'id',
-      cell: (row) => (
-        <span className="font-bold text-emerald-600 dark:text-emerald-450">
-          {CURRENCY_SYMBOL}{getMonthlyPayrollBudget(row.id).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-        </span>
-      )
     }
   ];
 
   return (
     <PageWrapper
       title="School Departments"
-      subtitle="Organize staff roster structures, assign department heads, and monitor payroll allocations."
+      subtitle="Organize staff roster structures, assign department heads, and keep department records."
       breadcrumbs={[
         { label: 'Staff Management', path: '/staff' },
         { label: 'Departments' }
@@ -166,11 +149,6 @@ export default function DepartmentsPage() {
           title="Staff Count"
           value={stats.totalStaff}
           icon={<Users className="text-indigo-500" />}
-        />
-        <StatCard
-          title="Monthly Staff Cost"
-          value={`${CURRENCY_SYMBOL}${stats.totalPayroll.toLocaleString()}`}
-          icon={<Wallet className="text-success-500" />}
         />
         <StatCard
           title="Avg Staff / Dept"
@@ -235,7 +213,7 @@ export default function DepartmentsPage() {
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe the department's core responsibilities and budget allocations..."
+              placeholder="Describe the department's core responsibilities..."
             />
           </div>
           <div className="flex justify-end gap-3 pt-4 border-t border-border-secondary">

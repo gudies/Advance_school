@@ -1,15 +1,21 @@
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
+import { ROLE_HOME, ROLE_SECTIONS } from '../../constants/roles';
 import { useUIStore } from '../../stores/uiStore';
 import Sidebar from './Sidebar';
 import Header from './Header';
 
 export default function DashboardLayout() {
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, user } = useAuthStore();
+  const { pathname } = useLocation();
   const { isSidebarOpen } = useUIStore();
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !user) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (!ROLE_SECTIONS[user.role].includes(pathname.split('/')[1])) {
+    return <Navigate to={ROLE_HOME[user.role]} replace />;
   }
 
   return (

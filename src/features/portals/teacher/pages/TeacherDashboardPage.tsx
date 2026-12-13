@@ -29,7 +29,7 @@ export default function TeacherDashboardPage() {
 
   return (
     <PageWrapper
-      title={`Welcome Back, Ama`}
+      title={`Welcome Back, ${user?.firstName ?? 'Teacher'}`}
       subtitle="Teacher Portal — Submit student assessment scores, track class attendance, and manage daily timetables."
       breadcrumbs={breadcrumbs}
     >

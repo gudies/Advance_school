@@ -25,20 +25,18 @@ const ALL_PERMISSIONS: { value: Permission; label: string }[] = [
   { value: 'manage_users', label: 'Manage Users' },
   { value: 'manage_students', label: 'Manage Students' },
   { value: 'manage_staff', label: 'Manage Staff' },
-  { value: 'manage_fees', label: 'Manage Fee Modules' },
   { value: 'manage_academics', label: 'Manage Academic Data' },
-  { value: 'view_reports', label: 'View Financial/Academic Reports' },
+  { value: 'view_reports', label: 'View Academic Reports' },
   { value: 'view_own_student', label: 'View Own Student Profile' },
   { value: 'view_own_child', label: 'View Own Child Details' },
   { value: 'enter_grades', label: 'Enter Academic Grades' },
-  { value: 'pay_fees', label: 'Pay Student Fees' }
 ];
 
 const DEFAULT_ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
-  super_admin: ['manage_users', 'manage_students', 'manage_staff', 'manage_fees', 'manage_academics', 'view_reports'],
-  admin: ['manage_students', 'manage_staff', 'manage_fees', 'manage_academics', 'view_reports'],
+  super_admin: ['manage_users', 'manage_students', 'manage_staff', 'manage_academics', 'view_reports'],
+  admin: ['manage_students', 'manage_staff', 'manage_academics', 'view_reports'],
   teacher: ['view_own_student', 'enter_grades'],
-  parent: ['view_own_child', 'pay_fees'],
+  parent: ['view_own_child'],
   student: ['view_own_student']
 };
 

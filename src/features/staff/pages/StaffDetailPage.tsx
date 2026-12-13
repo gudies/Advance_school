@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useStaff } from '../hooks/useStaff';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
-import { Card, CardBody, CardHeader, CardTitle } from '../../../components/ui/Card';
+import { Card, CardBody } from '../../../components/ui/Card';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
 import { Avatar } from '../../../components/ui/Avatar';
@@ -11,8 +11,9 @@ import { DataTable, Column } from '../../../components/data-display/DataTable';
 import { StatCard } from '../../../components/data-display/StatCard';
 import { EmptyState } from '../../../components/data-display/EmptyState';
 import { LocalStorageAdapter } from '../../../services/adapters/localStorageAdapter';
-import { StaffAttendance, LeaveRequest, PayslipInfo, CURRENCY_SYMBOL } from '../../../types';
-import { ArrowLeft, Edit, ShieldAlert, CheckCircle, Clock, FileText, Banknote, Calendar } from 'lucide-react';
+import { StaffAttendance, LeaveRequest } from '../../../types';
+import { EditStaffModal, LeaveModal } from '../components/StaffModals';
+import { ArrowLeft, Edit, ShieldAlert, CheckCircle, Clock, FileText, Calendar } from 'lucide-react';
 import { useNotificationStore } from '../../../stores/notificationStore';
 import { useConfirmationStore } from '../../../stores/confirmationStore';
 
@@ -25,26 +26,20 @@ export default function StaffDetailPage() {
   
   const [activeTab, setActiveTab] = useState('bio');
 
-  const staff = useMemo(() => (id ? getStaffById(id) : null), [id, getStaffById]);
+  const [staff, setStaff] = useState(() => (id ? getStaffById(id) : null));
+  const [isEditing, setIsEditing] = useState(false);
+  const [isApplying, setIsApplying] = useState(false);
 
   const attendanceAdapter = useMemo(() => new LocalStorageAdapter<StaffAttendance>('advance_staff_attendance'), []);
   const leaveAdapter = useMemo(() => new LocalStorageAdapter<LeaveRequest>('advance_leave_requests'), []);
-  const payslipAdapter = useMemo(() => new LocalStorageAdapter<PayslipInfo>('advance_payslips'), []);
 
   const attendanceRecords = useMemo(() => {
     if (!staff) return [];
     return attendanceAdapter.getWhere(a => a.staffId === staff.id).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [staff, attendanceAdapter]);
 
-  const leaveRequests = useMemo(() => {
-    if (!staff) return [];
-    return leaveAdapter.getWhere(l => l.staffId === staff.id).sort((a, b) => new Date(b.appliedOn).getTime() - new Date(a.appliedOn).getTime());
-  }, [staff, leaveAdapter]);
-
-  const payslips = useMemo(() => {
-    if (!staff) return [];
-    return payslipAdapter.getWhere(p => p.staffId === staff.id).sort((a, b) => b.month.localeCompare(a.month));
-  }, [staff, payslipAdapter]);
+  const loadLeave = () => leaveAdapter.getWhere(l => l.staffId === id).sort((a, b) => b.appliedOn.localeCompare(a.appliedOn));
+  const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(loadLeave);
 
   if (!staff) {
     return (
@@ -63,6 +58,7 @@ export default function StaffDetailPage() {
       type: newStatus === 'suspended' ? 'danger' : 'warning',
       onConfirm: () => {
         updateStaff(staff.id, { status: newStatus });
+        setStaff(getStaffById(staff.id));
         addToast({
           type: 'success',
           title: 'Status Updated',
@@ -76,7 +72,6 @@ export default function StaffDetailPage() {
     { id: 'bio', label: 'Bio & Info', icon: <FileText size={16} /> },
     { id: 'attendance', label: 'Attendance', icon: <Clock size={16} /> },
     { id: 'leave', label: 'Leave', icon: <Calendar size={16} /> },
-    { id: 'salary', label: 'Salary History', icon: <Banknote size={16} /> },
   ];
 
   // Attendance Stats
@@ -127,7 +122,7 @@ export default function StaffDetailPage() {
           <Button variant="outline" size="sm" onClick={() => navigate('/staff')}>
             <ArrowLeft className="h-4 w-4 mr-2" /> Back
           </Button>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
             <Edit className="h-4 w-4 mr-2" /> Edit Staff
           </Button>
           {staff.status === 'active' ? (
@@ -198,27 +193,6 @@ export default function StaffDetailPage() {
                       <p className="text-xs text-secondary">Qualification</p>
                       <p className="text-sm font-medium">{staff.qualification || 'N/A'}</p>
                     </div>
-                    <div>
-                      <p className="text-xs text-secondary">Base Salary</p>
-                      <p className="text-sm font-medium">{CURRENCY_SYMBOL}{staff.salary.toLocaleString()}</p>
-                    </div>
-                  </div>
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4">Bank Details</h3>
-                  <div className="space-y-4">
-                    <div>
-                      <p className="text-xs text-secondary">Bank Name</p>
-                      <p className="text-sm font-medium">{staff.bankAccount?.bankName || 'N/A'}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-secondary">Account Name</p>
-                      <p className="text-sm font-medium">{staff.bankAccount?.accountName || 'N/A'}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-secondary">Account Number</p>
-                      <p className="text-sm font-medium">{staff.bankAccount?.accountNumber || 'N/A'}</p>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -242,7 +216,7 @@ export default function StaffDetailPage() {
             {activeTab === 'leave' && (
               <div className="space-y-6">
                 <div className="flex justify-end">
-                  <Button variant="primary" size="sm">Apply for Leave</Button>
+                  <Button variant="primary" size="sm" onClick={() => setIsApplying(true)}>Apply for Leave</Button>
                 </div>
                 {leaveRequests.length > 0 ? (
                   <DataTable data={leaveRequests} columns={leaveCols} />
@@ -252,43 +226,31 @@ export default function StaffDetailPage() {
               </div>
             )}
 
-            {activeTab === 'salary' && (
-              <div className="space-y-6">
-                {payslips.length > 0 ? (
-                  <div className="grid grid-2 gap-4">
-                    {payslips.map(payslip => (
-                      <Card key={payslip.id} className="border border-border-secondary shadow-sm">
-                        <CardHeader className="flex-between pb-2">
-                          <CardTitle className="text-base">{payslip.month}</CardTitle>
-                          <Badge variant={payslip.status === 'paid' ? 'success' : 'warning'} className="capitalize">{payslip.status}</Badge>
-                        </CardHeader>
-                        <CardBody className="py-2">
-                          <div className="flex-between text-sm mb-1">
-                            <span className="text-secondary">Basic:</span>
-                            <span className="font-medium">{CURRENCY_SYMBOL}{payslip.basicSalary.toLocaleString()}</span>
-                          </div>
-                          <div className="flex-between text-sm mb-1">
-                            <span className="text-danger-600">Deductions:</span>
-                            <span className="font-medium text-danger-600">
-                              -{CURRENCY_SYMBOL}{payslip.deductions.reduce((acc, d) => acc + d.amount, 0).toLocaleString()}
-                            </span>
-                          </div>
-                          <div className="flex-between text-sm pt-2 border-t border-border-secondary mt-2">
-                            <span className="font-bold">Net Salary:</span>
-                            <span className="font-bold text-success-600">{CURRENCY_SYMBOL}{payslip.netSalary.toLocaleString()}</span>
-                          </div>
-                        </CardBody>
-                      </Card>
-                    ))}
-                  </div>
-                ) : (
-                  <EmptyState title="No Payslips" description="No payslips have been generated for this staff member yet." />
-                )}
-              </div>
-            )}
           </CardBody>
         </Card>
       </div>
+      {isEditing && (
+        <EditStaffModal
+          staff={staff}
+          onClose={() => setIsEditing(false)}
+          onSave={(updates) => {
+            updateStaff(staff.id, updates);
+            setStaff(getStaffById(staff.id));
+            setIsEditing(false);
+          }}
+        />
+      )}
+      {isApplying && (
+        <LeaveModal
+          onClose={() => setIsApplying(false)}
+          onSave={(leave) => {
+            leaveAdapter.create({ ...leave, staffId: staff.id, status: 'pending', appliedOn: new Date().toISOString() });
+            setLeaveRequests(loadLeave());
+            setIsApplying(false);
+            addToast({ type: 'success', message: 'Leave request submitted.' });
+          }}
+        />
+      )}
     </PageWrapper>
   );
 }

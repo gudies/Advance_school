@@ -59,7 +59,7 @@ export function useTeacher(teacherEmail: string) {
       });
     });
 
-    localStorage.setItem('advance_student_attendance', JSON.stringify(updatedAttendance));
+    attendanceAdapter.replaceAll(updatedAttendance);
     return true;
   }, [attendanceAdapter, getStudentsByClass]);
 

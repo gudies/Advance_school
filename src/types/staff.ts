@@ -1,4 +1,4 @@
-import { ID, DateString, Status, Currency } from './common';
+import { ID, DateString, Status } from './common';
 
 export type StaffRole = 
   | 'teacher' 
@@ -47,12 +47,6 @@ export interface Staff {
   departmentId: ID;
   qualification: string;
   dateOfEmployment: DateString;
-  salary: Currency;
-  bankAccount?: {
-    bankName: string;
-    accountName: string;
-    accountNumber: string;
-  };
   status: Status;
   photoUrl?: string;
 }
@@ -71,16 +65,4 @@ export interface StaffAttendance {
   checkInTime?: string;
   checkOutTime?: string;
   notes?: string;
-}
-
-export interface PayslipInfo {
-  id: ID;
-  staffId: ID;
-  month: string; // YYYY-MM
-  basicSalary: Currency;
-  allowances: { name: string; amount: Currency }[];
-  deductions: { name: string; amount: Currency }[];
-  netSalary: Currency;
-  status: 'paid' | 'pending';
-  paymentDate?: DateString;
 }

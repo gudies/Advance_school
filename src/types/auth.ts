@@ -6,13 +6,11 @@ export type Permission =
   | 'manage_users' 
   | 'manage_students' 
   | 'manage_staff' 
-  | 'manage_fees' 
   | 'manage_academics' 
   | 'view_reports'
   | 'view_own_student'
   | 'view_own_child'
-  | 'enter_grades'
-  | 'pay_fees';
+  | 'enter_grades';
 
 export interface User {
   id: ID;

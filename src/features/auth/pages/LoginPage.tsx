@@ -80,7 +80,7 @@ export default function LoginPage() {
           </h2>
 
           <p className="text-slate-500 dark:text-slate-400 text-sm mt-3 max-w-md font-light leading-relaxed">
-            Scientia Potestas Est — Knowledge is Power. Access your personalized portals, administrative tools, payroll structures, academic reporting, and campus canteen modules in one unified hub.
+            Scientia Potestas Est — Knowledge is Power. Access your personalized portals, administrative tools, academic records, attendance and reporting in one unified hub.
           </p>
           
           {/* Quick Demo Access Card */}
@@ -166,13 +166,7 @@ export default function LoginPage() {
                   required
                 />
                 
-                <div className="flex items-center justify-between mb-4 text-xs">
-                  <label className="flex items-center gap-2 cursor-pointer select-none">
-                    <input type="checkbox" className="rounded border-slate-300 dark:border-slate-700 text-primary-600 focus:ring-primary-500" />
-                    <span className="text-slate-500 dark:text-slate-400">Remember me</span>
-                  </label>
-                  <a href="#" className="text-primary-600 dark:text-primary-400 hover:underline font-semibold">Forgot password?</a>
-                </div>
+                <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">Forgot your password? Ask the school administrator.</p>
 
                 <Button 
                   type="submit" 

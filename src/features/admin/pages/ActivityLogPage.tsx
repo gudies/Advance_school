@@ -53,9 +53,7 @@ export default function ActivityLogPage() {
           DEACTIVATE_USER: 'neutral',
           UPDATE_SETTINGS: 'warning',
           APPROVE_LEAVE: 'success',
-          REJECT_LEAVE: 'danger',
-          APPROVE_EXPENSE: 'success',
-          REJECT_EXPENSE: 'danger'
+          REJECT_LEAVE: 'danger'
         };
         return (
           <Badge variant={actionColors[item.action] || 'neutral'} className="font-mono text-[10px]">

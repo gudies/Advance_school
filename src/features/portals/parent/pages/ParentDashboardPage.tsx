@@ -6,15 +6,14 @@ import { PageWrapper } from '../../../../components/layout/PageWrapper';
 import { Card, CardHeader, CardTitle, CardBody } from '../../../../components/ui/Card';
 import { StatCard } from '../../../../components/data-display/StatCard';
 import { Badge } from '../../../../components/ui/Badge';
-import { CURRENCY_SYMBOL } from '../../../../types/common';
-import { GraduationCap, Calendar, Wallet, Megaphone, User } from 'lucide-react';
+import { GraduationCap, Calendar, Megaphone, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function ParentDashboardPage() {
   const { user } = useAuthStore();
   const parentEmail = user?.email || 'parent@camiedbehills.edu.gh';
   
-  const { children, getAttendanceForChild, getInvoicesForChild, getResultsForChild } = useParent(parentEmail);
+  const { children, getAttendanceForChild, getResultsForChild } = useParent(parentEmail);
   const { announcements } = useCommunication();
   
   const [selectedChildId, setSelectedChildId] = useState<string>(() => {
@@ -27,16 +26,12 @@ export default function ParentDashboardPage() {
 
   // Calculate stats for the selected child
   const stats = useMemo(() => {
-    if (!activeChild) return { attendanceRate: 100, pendingFees: 0, averageGrade: 'N/A' };
+    if (!activeChild) return { attendanceRate: 100, averageGrade: 'N/A' };
     
     // Attendance
     const att = getAttendanceForChild(activeChild.id);
     const presentCount = att.filter(a => a.status === 'present' || a.status === 'late').length;
     const attendanceRate = att.length > 0 ? Math.round((presentCount / att.length) * 100) : 100;
-
-    // Invoices
-    const inv = getInvoicesForChild(activeChild.id);
-    const pendingFees = inv.filter(i => i.status !== 'paid').reduce((acc, i) => acc + i.total, 0);
 
     // Results
     const res = getResultsForChild(activeChild.id);
@@ -56,10 +51,9 @@ export default function ParentDashboardPage() {
 
     return {
       attendanceRate,
-      pendingFees,
       averageGrade
     };
-  }, [activeChild, getAttendanceForChild, getInvoicesForChild, getResultsForChild]);
+  }, [activeChild, getAttendanceForChild, getResultsForChild]);
 
   const breadcrumbs = [
     { label: 'Parent Portal' },
@@ -69,7 +63,7 @@ export default function ParentDashboardPage() {
   return (
     <PageWrapper 
       title={`Welcome, ${user?.firstName || 'Parent'}`}
-      subtitle="Parent Portal — Monitor your children's educational progress, attendance, and fee status."
+      subtitle="Parent Portal — Monitor your children's educational progress, and attendance."
       breadcrumbs={breadcrumbs}
     >
       <div className="space-y-6">
@@ -115,17 +109,11 @@ export default function ParentDashboardPage() {
                 >
                   View Performance <GraduationCap size={14} />
                 </Link>
-                <Link
-                  to="/parent/fees"
-                  className="px-4 py-2 bg-white text-primary-900 hover:bg-slate-100 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all shadow-md"
-                >
-                  Pay Fees <Wallet size={14} />
-                </Link>
               </div>
             </div>
 
             {/* Stat Cards Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <StatCard
                 title="Attendance Rate"
                 value={`${stats.attendanceRate}%`}
@@ -137,12 +125,6 @@ export default function ParentDashboardPage() {
                 value={stats.averageGrade}
                 icon={<GraduationCap className="text-indigo-500" />}
                 description="Calculated from end-of-term exams"
-              />
-              <StatCard
-                title="Outstanding Bill"
-                value={`${CURRENCY_SYMBOL}${stats.pendingFees.toLocaleString()}`}
-                icon={<Wallet className="text-rose-500" />}
-                description="Outstanding fee balances due this term"
               />
             </div>
 

@@ -22,10 +22,6 @@ export default function StaffRegisterPage() {
     phone: '',
     role: 'teacher' as StaffRole,
     qualification: '',
-    salary: 3000,
-    bankName: '',
-    accountName: '',
-    accountNumber: '',
   });
 
   const handleInputChange = (field: string, value: string | number) => {
@@ -50,13 +46,7 @@ export default function StaffRegisterPage() {
         phone: formData.phone,
         role: formData.role,
         departmentId: 'dept_001', // default assigned department
-        qualification: formData.qualification,
-        salary: Number(formData.salary),
-        bankAccount: formData.bankName ? {
-          bankName: formData.bankName,
-          accountName: formData.accountName,
-          accountNumber: formData.accountNumber,
-        } : undefined
+        qualification: formData.qualification
       });
 
       addToast({
@@ -123,10 +113,10 @@ export default function StaffRegisterPage() {
 
               <div className="border-b border-slate-100 dark:border-slate-800 pb-3 pt-4 flex items-center gap-2">
                 <UserPlus className="h-5 w-5 text-primary-600" />
-                <h3 className="text-base font-bold font-heading text-slate-900 dark:text-white">Employment & Financials</h3>
+                <h3 className="text-base font-bold font-heading text-slate-900 dark:text-white">Employment Details</h3>
               </div>
 
-              <div className="grid grid-3 gap-4">
+              <div className="grid grid-2 gap-4">
                 <Select
                   label="Staff Role *"
                   value={formData.role}
@@ -143,39 +133,11 @@ export default function StaffRegisterPage() {
                   ]}
                 />
                 <Input
-                  label="Basic Monthly Salary *"
-                  type="number"
-                  value={formData.salary}
-                  onChange={(e) => handleInputChange('salary', Number(e.target.value))}
-                />
-                <Input
                   label="Qualification"
                   placeholder="e.g. B.Ed, M.Sc"
                   value={formData.qualification}
                   onChange={(e) => handleInputChange('qualification', e.target.value)}
                 />
-              </div>
-
-              {/* Bank Details */}
-              <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-                <h4 className="text-sm font-bold uppercase tracking-wider text-slate-400">Salary Bank Credentials (Optional)</h4>
-                <div className="grid grid-3 gap-4">
-                  <Input
-                    label="Bank Name"
-                    value={formData.bankName}
-                    onChange={(e) => handleInputChange('bankName', e.target.value)}
-                  />
-                  <Input
-                    label="Account Name"
-                    value={formData.accountName}
-                    onChange={(e) => handleInputChange('accountName', e.target.value)}
-                  />
-                  <Input
-                    label="Account Number"
-                    value={formData.accountNumber}
-                    onChange={(e) => handleInputChange('accountNumber', e.target.value)}
-                  />
-                </div>
               </div>
             </CardBody>
             

@@ -36,6 +36,10 @@ export class LocalStorageAdapter<T extends { id: string }> implements IBaseRepos
     return this.getItems();
   }
 
+  replaceAll(items: T[]): void {
+    this.saveItems(items);
+  }
+
   getById(id: string): T | null {
     const items = this.getItems();
     return items.find((item) => item.id === id) || null;
@@ -45,7 +49,7 @@ export class LocalStorageAdapter<T extends { id: string }> implements IBaseRepos
     const items = this.getItems();
     const newItem = {
       ...item,
-      id: this.generateId(),
+      id: (item as { id?: string }).id || this.generateId(),
     } as unknown as T;
     
     items.push(newItem);

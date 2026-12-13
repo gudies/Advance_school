@@ -7,14 +7,15 @@ import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
 import { Tabs } from '../../../components/ui/Tabs';
 import { LocalStorageAdapter } from '../../../services/adapters/localStorageAdapter';
-import { Payment, Status } from '../../../types';
+import { Status, AttendanceRecord, Assessment, ExamResult } from '../../../types';
+import { EditStudentModal } from '../components/EditStudentModal';
 import { useConfirmationStore } from '../../../stores/confirmationStore';
 import { 
   ArrowLeft, 
   User, 
   BookOpen, 
   Calendar, 
-  Wallet, 
+  Pencil, 
   Mail, 
   Phone, 
   MapPin, 
@@ -25,18 +26,23 @@ import {
 export default function StudentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { getStudentById, updateAdmissionStatus } = useStudents();
+  const { getStudentById, updateAdmissionStatus, updateStudent } = useStudents();
   const { askConfirm } = useConfirmationStore();
   
-  const student = useMemo(() => (id ? getStudentById(id) : null), [id, getStudentById]);
+  const [student, setStudent] = useState(() => (id ? getStudentById(id) : null));
+  const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState('bio');
 
-  // Load actual payments for this student
-  const studentPayments = useMemo(() => {
-    if (!student) return [];
-    const paymentsAdapter = new LocalStorageAdapter<Payment>('advance_payments');
-    return paymentsAdapter.getAll().filter((p) => p.studentId === student.id);
-  }, [student]);
+  const attendance = useMemo(() => new LocalStorageAdapter<AttendanceRecord>('advance_student_attendance')
+    .getWhere((a) => a.studentId === id)
+    .sort((a, b) => b.date.localeCompare(a.date)), [id]);
+
+  const results = useMemo(() => {
+    const assessments = new LocalStorageAdapter<Assessment>('advance_assessments').getAll();
+    return new LocalStorageAdapter<ExamResult>('advance_exam_results')
+      .getWhere((r) => r.studentId === id)
+      .map((r) => ({ ...r, assessment: assessments.find((a) => a.id === r.assessmentId) }));
+  }, [id]);
 
   if (!student) {
     return (
@@ -61,7 +67,10 @@ export default function StudentDetailPage() {
       message: `Are you sure you want to change the student status to "${newStatus}"?`,
       confirmLabel: 'Update Status',
       type: newStatus === 'suspended' ? 'danger' : 'warning',
-      onConfirm: () => updateAdmissionStatus(student.id, newStatus as Status)
+      onConfirm: () => {
+        updateAdmissionStatus(student.id, newStatus as Status);
+        setStudent(getStudentById(student.id));
+      }
     });
   };
 
@@ -69,7 +78,6 @@ export default function StudentDetailPage() {
     { id: 'bio', label: 'Bio Profile', icon: <User className="h-4 w-4" /> },
     { id: 'academics', label: 'Academics', icon: <BookOpen className="h-4 w-4" /> },
     { id: 'attendance', label: 'Attendance', icon: <Calendar className="h-4 w-4" /> },
-    { id: 'finance', label: 'Fee Payments', icon: <Wallet className="h-4 w-4" /> },
   ];
 
   return (
@@ -86,6 +94,10 @@ export default function StudentDetailPage() {
           <Button variant="outline" size="sm" onClick={() => navigate('/students')}>
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
+            <Pencil className="h-4 w-4 mr-2" />
+            Edit
           </Button>
           {student.status === 'active' || student.status === 'enrolled' ? (
             <Button variant="ghost" size="sm" className="text-rose-600 hover:bg-rose-50 border border-rose-200" onClick={() => handleStatusChange('suspended')}>
@@ -217,47 +229,18 @@ export default function StudentDetailPage() {
           {activeTab === 'academics' && (
             <Card>
               <CardBody className="space-y-4">
-                <h4 className="text-sm font-bold uppercase tracking-wider text-slate-400">Continuous Assessment (Term 1)</h4>
-                
+                <h4 className="text-sm font-bold uppercase tracking-wider text-slate-400">Assessment Results</h4>
+                {results.length === 0 && <p className="text-sm text-secondary">No results recorded yet.</p>}
                 <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                  <div className="flex items-center justify-between py-3">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-slate-500 shrink-0">
-                        <BookOpen size={16} />
-                      </div>
+                  {results.map((r) => (
+                    <div key={r.id} className="flex items-center justify-between py-3">
                       <div>
-                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Mathematics</p>
-                        <p className="text-xs text-secondary font-light">Class Teacher: Ama Mensah</p>
+                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{r.assessment?.subject ?? 'General'}</p>
+                        <p className="text-xs text-secondary font-light">{r.assessment?.title ?? 'Assessment'}</p>
                       </div>
+                      <Badge variant="primary">{r.score} / {r.assessment?.maxScore ?? 100}</Badge>
                     </div>
-                    <Badge variant="success">A1 (92%)</Badge>
-                  </div>
-
-                  <div className="flex items-center justify-between py-3">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-slate-500 shrink-0">
-                        <BookOpen size={16} />
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Information & Communications Tech</p>
-                        <p className="text-xs text-secondary font-light">Class Teacher: Ama Mensah</p>
-                      </div>
-                    </div>
-                    <Badge variant="primary">B2 (78%)</Badge>
-                  </div>
-
-                  <div className="flex items-center justify-between py-3">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-slate-500 shrink-0">
-                        <BookOpen size={16} />
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Integrated Science</p>
-                        <p className="text-xs text-secondary font-light">Class Teacher: Kwabena Osei</p>
-                      </div>
-                    </div>
-                    <Badge variant="success">A1 (89%)</Badge>
-                  </div>
+                  ))}
                 </div>
               </CardBody>
             </Card>
@@ -266,74 +249,34 @@ export default function StudentDetailPage() {
           {/* TAB 3: ATTENDANCE */}
           {activeTab === 'attendance' && (
             <Card>
-              <CardBody className="space-y-4">
-                <h4 className="text-sm font-bold uppercase tracking-wider text-slate-400">Weekly Attendance Logs</h4>
-                
-                <div className="space-y-3">
-                  {[
-                    { date: '2025-06-12', status: 'present', note: 'Checked in at 8:12 AM' },
-                    { date: '2025-06-11', status: 'present', note: 'Checked in at 8:15 AM' },
-                    { date: '2025-06-10', status: 'late', note: 'Checked in at 8:45 AM' },
-                    { date: '2025-06-09', status: 'present', note: 'Checked in at 8:05 AM' },
-                    { date: '2025-06-06', status: 'excused', note: 'PTA excused absence' },
-                  ].map((rec, index) => {
-                    const statusVar = 
-                      rec.status === 'present' ? 'success' :
-                      rec.status === 'late' ? 'warning' : 'neutral';
-                    return (
-                      <div key={index} className="flex items-center justify-between p-3 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50/50 dark:bg-slate-800/10">
-                        <div className="flex items-center gap-3">
-                          <Calendar className="h-4 w-4 text-slate-400" />
-                          <div>
-                            <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">{new Date(rec.date).toLocaleDateString()}</p>
-                            <p className="text-[10px] text-secondary font-light">{rec.note}</p>
-                          </div>
-                        </div>
-                        <Badge variant={statusVar} className="capitalize">{rec.status}</Badge>
-                      </div>
-                    );
-                  })}
-                </div>
-              </CardBody>
-            </Card>
-          )}
-
-          {/* TAB 4: FINANCE / FEES */}
-          {activeTab === 'finance' && (
-            <Card>
-              <CardBody className="space-y-4">
-                <h4 className="text-sm font-bold uppercase tracking-wider text-slate-400">Terminal Invoices & Receipts</h4>
-                
-                <div className="space-y-4">
-                  {studentPayments.length > 0 ? (
-                    studentPayments.map((pay) => (
-                      <div key={pay.id} className="flex items-center justify-between p-4 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50/50 dark:bg-slate-800/10">
-                        <div className="flex items-center gap-3">
-                          <div className="p-2 bg-success-50 dark:bg-success-950/20 text-success-600 dark:text-success-400 rounded-lg shrink-0">
-                            <Wallet size={16} />
-                          </div>
-                          <div>
-                            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{pay.term} Fee Receipt</p>
-                            <p className="text-xs text-secondary font-light mt-0.5">Receipt: {pay.receiptNumber} • Method: {pay.method}</p>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-sm font-bold text-slate-900 dark:text-white">GH₵{pay.amountPaid.toLocaleString()}</p>
-                          <Badge variant="success" className="capitalize mt-1">{pay.status}</Badge>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="p-8 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50/30 text-center text-slate-400">
-                      No invoices or payments registered for this student.
+              <CardBody className="space-y-3">
+                <h4 className="text-sm font-bold uppercase tracking-wider text-slate-400">Attendance Log</h4>
+                {attendance.length === 0 && <p className="text-sm text-secondary">No attendance recorded yet.</p>}
+                {attendance.map((rec) => (
+                  <div key={rec.id} className="flex items-center justify-between p-3 border border-slate-200 dark:border-slate-800 rounded-xl">
+                    <div>
+                      <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">{new Date(rec.date).toLocaleDateString('en-GB')}</p>
+                      <p className="text-[10px] text-secondary font-light">{rec.notes}</p>
                     </div>
-                  )}
-                </div>
+                    <Badge variant={rec.status === 'present' ? 'success' : rec.status === 'late' ? 'warning' : 'neutral'} className="capitalize">{rec.status}</Badge>
+                  </div>
+                ))}
               </CardBody>
             </Card>
           )}
         </div>
       </div>
+      {isEditing && (
+        <EditStudentModal
+          student={student}
+          onClose={() => setIsEditing(false)}
+          onSave={(updates) => {
+            updateStudent(student.id, updates);
+            setStudent(getStudentById(student.id));
+            setIsEditing(false);
+          }}
+        />
+      )}
     </PageWrapper>
   );
 }

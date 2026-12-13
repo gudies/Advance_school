@@ -1,6 +1,5 @@
 export type ID = string;
 export type DateString = string; // ISO 8601
-export type Currency = number;
 
 export interface PaginatedResponse<T> {
   data: T[];
@@ -28,8 +27,6 @@ export interface SelectOption {
 
 export type Status = 'active' | 'inactive' | 'pending' | 'suspended';
 
-export const CURRENCY_SYMBOL = 'GH₵';
-export const CURRENCY_CODE = 'GHS';
 
 export const TERMS = ['Term 1', 'Term 2', 'Term 3'] as const;
 export type Term = typeof TERMS[number];

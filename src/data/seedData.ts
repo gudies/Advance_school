@@ -1,4 +1,4 @@
-import { User, Student, Staff, FeeStructure, Payment, StaffAttendance } from '../types';
+import { User, Student, Staff, StaffAttendance } from '../types';
 import { LocalStorageAdapter } from '../services/adapters/localStorageAdapter';
 
 export const seedUsers: User[] = [
@@ -10,7 +10,7 @@ export const seedUsers: User[] = [
     role: 'super_admin',
     status: 'active',
     createdAt: new Date().toISOString(),
-    permissions: ['manage_users', 'manage_students', 'manage_staff', 'manage_fees', 'manage_academics', 'view_reports']
+    permissions: ['manage_users', 'manage_students', 'manage_staff', 'manage_academics', 'view_reports']
   },
   {
     id: 'usr_teacher1',
@@ -30,7 +30,7 @@ export const seedUsers: User[] = [
     role: 'parent',
     status: 'active',
     createdAt: new Date().toISOString(),
-    permissions: ['view_own_child', 'pay_fees']
+    permissions: ['view_own_child']
   },
   {
     id: 'usr_student1',
@@ -136,149 +136,61 @@ export const seedStaff: Staff[] = [
     id: 'stf_001', staffId: 'STF-001', firstName: 'Ama', lastName: 'Mensah',
     email: 'teacher@camiedbehills.edu.gh', phone: '024-555-1234', role: 'teacher',
     departmentId: 'dept_001', qualification: 'B.Ed Mathematics',
-    dateOfEmployment: '2020-01-15T00:00:00.000Z', salary: 4500, status: 'active'
+    dateOfEmployment: '2020-01-15T00:00:00.000Z', status: 'active'
   },
   {
     id: 'stf_002', staffId: 'STF-002', firstName: 'Kwasi', lastName: 'Appiah',
     email: 'k.appiah@camiedbehills.edu.gh', phone: '027-444-5678', role: 'head_teacher',
     departmentId: 'dept_002', qualification: 'M.Ed Administration',
-    dateOfEmployment: '2018-09-01T00:00:00.000Z', salary: 6000, status: 'active'
+    dateOfEmployment: '2018-09-01T00:00:00.000Z', status: 'active'
   },
   {
     id: 'stf_003', staffId: 'STF-003', firstName: 'Abena', lastName: 'Sarpong',
     email: 'a.sarpong@camiedbehills.edu.gh', phone: '020-321-7654', role: 'teacher',
     departmentId: 'dept_001', qualification: 'B.Sc English Language',
-    dateOfEmployment: '2021-03-10T00:00:00.000Z', salary: 4200, status: 'active'
+    dateOfEmployment: '2021-03-10T00:00:00.000Z', status: 'active'
   },
   {
     id: 'stf_004', staffId: 'STF-004', firstName: 'Kwadwo', lastName: 'Boakye',
     email: 'k.boakye@camiedbehills.edu.gh', phone: '024-111-2222', role: 'teacher',
     departmentId: 'dept_003', qualification: 'B.Sc Integrated Science',
-    dateOfEmployment: '2019-09-01T00:00:00.000Z', salary: 4500, status: 'active'
+    dateOfEmployment: '2019-09-01T00:00:00.000Z', status: 'active'
   },
   {
     id: 'stf_005', staffId: 'STF-005', firstName: 'Efua', lastName: 'Amoah',
     email: 'e.amoah@camiedbehills.edu.gh', phone: '027-555-3333', role: 'accountant',
     departmentId: 'dept_004', qualification: 'B.Com Accounting',
-    dateOfEmployment: '2020-06-01T00:00:00.000Z', salary: 5000, status: 'active'
+    dateOfEmployment: '2020-06-01T00:00:00.000Z', status: 'active'
   },
   {
     id: 'stf_006', staffId: 'STF-006', firstName: 'Yaw', lastName: 'Donkor',
     email: 'y.donkor@camiedbehills.edu.gh', phone: '020-444-5555', role: 'secretary',
     departmentId: 'dept_004', qualification: 'HND Secretarial Studies',
-    dateOfEmployment: '2022-01-10T00:00:00.000Z', salary: 3500, status: 'active'
+    dateOfEmployment: '2022-01-10T00:00:00.000Z', status: 'active'
   },
   {
     id: 'stf_007', staffId: 'STF-007', firstName: 'Akosua', lastName: 'Nyarko',
     email: 'a.nyarko@camiedbehills.edu.gh', phone: '024-666-7777', role: 'librarian',
     departmentId: 'dept_005', qualification: 'Diploma Library Science',
-    dateOfEmployment: '2021-09-01T00:00:00.000Z', salary: 3800, status: 'active'
+    dateOfEmployment: '2021-09-01T00:00:00.000Z', status: 'active'
   },
   {
     id: 'stf_008', staffId: 'STF-008', firstName: 'Kojo', lastName: 'Antwi',
     email: 'k.antwi@camiedbehills.edu.gh', phone: '027-888-9999', role: 'security',
     departmentId: 'dept_006', qualification: 'BECE',
-    dateOfEmployment: '2019-01-05T00:00:00.000Z', salary: 2500, status: 'active'
+    dateOfEmployment: '2019-01-05T00:00:00.000Z', status: 'active'
   },
   {
     id: 'stf_009', staffId: 'STF-009', firstName: 'Adwoa', lastName: 'Manu',
     email: 'a.manu@camiedbehills.edu.gh', phone: '020-999-1111', role: 'cleaner',
     departmentId: 'dept_006', qualification: 'BECE',
-    dateOfEmployment: '2020-03-15T00:00:00.000Z', salary: 2200, status: 'active'
+    dateOfEmployment: '2020-03-15T00:00:00.000Z', status: 'active'
   },
   {
     id: 'stf_010', staffId: 'STF-010', firstName: 'Kweku', lastName: 'Ofori',
     email: 'k.ofori@camiedbehills.edu.gh', phone: '024-777-8888', role: 'teacher',
     departmentId: 'dept_001', qualification: 'B.Ed Social Studies',
-    dateOfEmployment: '2022-09-01T00:00:00.000Z', salary: 4000, status: 'active'
-  },
-];
-
-export const seedFeeStructures: FeeStructure[] = [
-  {
-    id: 'fs_jhs1_term1', classLevel: 'JHS 1', term: 'Term 1', academicYear: '2025/2026', totalAmount: 1250,
-    items: [
-      { id: 'fi_1', category: 'tuition', description: 'Tuition Fee', amount: 800, mandatory: true },
-      { id: 'fi_2', category: 'ict', description: 'ICT Levy', amount: 150, mandatory: true },
-      { id: 'fi_3', category: 'feeding', description: 'Feeding Fee', amount: 300, mandatory: false }
-    ]
-  },
-  {
-    id: 'fs_jhs2_term1', classLevel: 'JHS 2', term: 'Term 1', academicYear: '2025/2026', totalAmount: 1300,
-    items: [
-      { id: 'fi_4', category: 'tuition', description: 'Tuition Fee', amount: 850, mandatory: true },
-      { id: 'fi_5', category: 'ict', description: 'ICT Levy', amount: 150, mandatory: true },
-      { id: 'fi_6', category: 'feeding', description: 'Feeding Fee', amount: 300, mandatory: false }
-    ]
-  },
-  {
-    id: 'fs_p6_term1', classLevel: 'Primary 6', term: 'Term 1', academicYear: '2025/2026', totalAmount: 950,
-    items: [
-      { id: 'fi_7', category: 'tuition', description: 'Tuition Fee', amount: 600, mandatory: true },
-      { id: 'fi_8', category: 'ict', description: 'ICT Levy', amount: 100, mandatory: true },
-      { id: 'fi_9', category: 'feeding', description: 'Feeding Fee', amount: 250, mandatory: false }
-    ]
-  },
-  {
-    id: 'fs_kg2_term1', classLevel: 'KG 2', term: 'Term 1', academicYear: '2025/2026', totalAmount: 800,
-    items: [
-      { id: 'fi_10', category: 'tuition', description: 'Tuition Fee', amount: 500, mandatory: true },
-      { id: 'fi_11', category: 'feeding', description: 'Feeding Fee', amount: 300, mandatory: true }
-    ]
-  },
-  {
-    id: 'fs_ss1_term1', classLevel: 'SS 1', term: 'Term 1', academicYear: '2025/2026', totalAmount: 1800,
-    items: [
-      { id: 'fi_12', category: 'tuition', description: 'Tuition Fee', amount: 1200, mandatory: true },
-      { id: 'fi_13', category: 'ict', description: 'ICT Levy', amount: 200, mandatory: true },
-      { id: 'fi_14', category: 'exam', description: 'Examination Fee', amount: 150, mandatory: true },
-      { id: 'fi_15', category: 'feeding', description: 'Feeding Fee', amount: 250, mandatory: false }
-    ]
-  },
-];
-
-export const seedPayments: Payment[] = [
-  {
-    id: 'pay_001', studentId: 'stu_001', studentName: 'Akua Adjei', classLevel: 'JHS 1',
-    term: 'Term 1', academicYear: '2025/2026', totalAmount: 1250, amountPaid: 1250, balance: 0,
-    method: 'mobile_money', reference: 'MOMO123456789',
-    date: '2025-09-15T10:30:00.000Z', receivedBy: 'stf_005', receiptNumber: 'RCP-2025-0001', status: 'paid'
-  },
-  {
-    id: 'pay_002', studentId: 'stu_002', studentName: 'Kwabena Osei', classLevel: 'JHS 2',
-    term: 'Term 1', academicYear: '2025/2026', totalAmount: 1300, amountPaid: 800, balance: 500,
-    method: 'cash',
-    date: '2025-09-20T14:00:00.000Z', receivedBy: 'stf_005', receiptNumber: 'RCP-2025-0002', status: 'partial'
-  },
-  {
-    id: 'pay_003', studentId: 'stu_003', studentName: 'Abena Mensah', classLevel: 'Primary 6',
-    term: 'Term 1', academicYear: '2025/2026', totalAmount: 950, amountPaid: 950, balance: 0,
-    method: 'bank_transfer', reference: 'TRF-GCB-78901',
-    date: '2025-09-10T09:15:00.000Z', receivedBy: 'stf_005', receiptNumber: 'RCP-2025-0003', status: 'paid'
-  },
-  {
-    id: 'pay_004', studentId: 'stu_005', studentName: 'Esi Owusu', classLevel: 'Primary 4',
-    term: 'Term 1', academicYear: '2025/2026', totalAmount: 850, amountPaid: 400, balance: 450,
-    method: 'mobile_money', reference: 'MOMO987654321',
-    date: '2025-10-05T11:00:00.000Z', receivedBy: 'stf_005', receiptNumber: 'RCP-2025-0004', status: 'partial'
-  },
-  {
-    id: 'pay_005', studentId: 'stu_008', studentName: 'Kweku Annan', classLevel: 'SS 1',
-    term: 'Term 1', academicYear: '2025/2026', totalAmount: 1800, amountPaid: 1800, balance: 0,
-    method: 'bank_transfer', reference: 'TRF-ECO-12345',
-    date: '2025-09-05T08:30:00.000Z', receivedBy: 'stf_005', receiptNumber: 'RCP-2025-0005', status: 'paid'
-  },
-  {
-    id: 'pay_006', studentId: 'stu_010', studentName: 'Yaa Frimpong', classLevel: 'JHS 1',
-    term: 'Term 1', academicYear: '2025/2026', totalAmount: 1250, amountPaid: 600, balance: 650,
-    method: 'cash',
-    date: '2025-09-25T15:45:00.000Z', receivedBy: 'stf_006', receiptNumber: 'RCP-2025-0006', status: 'partial'
-  },
-  {
-    id: 'pay_007', studentId: 'stu_007', studentName: 'Ama Darko', classLevel: 'KG 2',
-    term: 'Term 1', academicYear: '2025/2026', totalAmount: 800, amountPaid: 800, balance: 0,
-    method: 'mobile_money', reference: 'MOMO555666777',
-    date: '2025-09-12T10:00:00.000Z', receivedBy: 'stf_005', receiptNumber: 'RCP-2025-0007', status: 'paid'
+    dateOfEmployment: '2022-09-01T00:00:00.000Z', status: 'active'
   },
 ];
 
@@ -311,8 +223,6 @@ export function initializeSeedData() {
   const usersAdapter = new LocalStorageAdapter<User>('advance_users');
   const studentsAdapter = new LocalStorageAdapter<Student>('advance_students');
   const staffAdapter = new LocalStorageAdapter<Staff>('advance_staff');
-  const feesAdapter = new LocalStorageAdapter<FeeStructure>('advance_fee_structures');
-  const paymentsAdapter = new LocalStorageAdapter<Payment>('advance_payments');
   const staffAttendanceAdapter = new LocalStorageAdapter<StaffAttendance>('advance_staff_attendance');
 
   // Check if we need to migrate/re-seed due to branding change
@@ -324,8 +234,6 @@ export function initializeSeedData() {
     localStorage.removeItem('advance_users');
     localStorage.removeItem('advance_students');
     localStorage.removeItem('advance_staff');
-    localStorage.removeItem('advance_fee_structures');
-    localStorage.removeItem('advance_payments');
     localStorage.removeItem('advance_staff_attendance');
     localStorage.removeItem('advance-auth');
     
@@ -345,14 +253,6 @@ export function initializeSeedData() {
   if (staffAdapter.count() === 0) {
     staffAdapter.seed(seedStaff);
     console.log('Seeded Staff');
-  }
-  if (feesAdapter.count() === 0) {
-    feesAdapter.seed(seedFeeStructures);
-    console.log('Seeded Fee Structures');
-  }
-  if (paymentsAdapter.count() === 0) {
-    paymentsAdapter.seed(seedPayments);
-    console.log('Seeded Payments');
   }
   if (staffAttendanceAdapter.count() === 0) {
     staffAttendanceAdapter.seed(generateStaffAttendance());
