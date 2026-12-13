@@ -1,14 +1,17 @@
 {
   "rules": {
     "profiles": {
-      ".read": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && (root.child('profiles/' + auth.uid + '/role').val() === 'super_admin' || root.child('profiles/' + auth.uid + '/role').val() === 'admin' || root.child('profiles/' + auth.uid + '/role').val() === 'teacher')",
+      ".read": "(auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && root.child('profiles/' + auth.uid + '/role').val() === 'super_admin') || (auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && (root.child('profiles/' + auth.uid + '/role').val() === 'super_admin' || root.child('profiles/' + auth.uid + '/role').val() === 'admin' || root.child('profiles/' + auth.uid + '/role').val() === 'teacher') && query.orderByChild === 'role' && (query.equalTo === 'admin' || query.equalTo === 'teacher' || query.equalTo === 'parent'))",
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && root.child('profiles/' + auth.uid + '/role').val() === 'super_admin'",
         "role": {
           ".validate": "newData.val() !== 'super_admin' || $uid === auth.uid"
         }
-      }
+      },
+      ".indexOn": [
+        "role"
+      ]
     },
     "advance_students": {
       ".read": "(auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && (root.child('profiles/' + auth.uid + '/role').val() === 'super_admin' || root.child('profiles/' + auth.uid + '/role').val() === 'admin' || root.child('profiles/' + auth.uid + '/role').val() === 'teacher')) || (auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && root.child('profiles/' + auth.uid + '/role').val() === 'parent' && query.orderByChild === 'guardian/email' && query.equalTo === root.child('profiles/' + auth.uid + '/email').val())",
@@ -74,8 +77,11 @@
       ".write": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && (root.child('profiles/' + auth.uid + '/role').val() === 'super_admin' || root.child('profiles/' + auth.uid + '/role').val() === 'admin')"
     },
     "advance_activity_logs": {
-      ".read": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && (root.child('profiles/' + auth.uid + '/role').val() === 'super_admin' || root.child('profiles/' + auth.uid + '/role').val() === 'admin' || root.child('profiles/' + auth.uid + '/role').val() === 'teacher')",
-      ".write": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && (root.child('profiles/' + auth.uid + '/role').val() === 'super_admin' || root.child('profiles/' + auth.uid + '/role').val() === 'admin' || root.child('profiles/' + auth.uid + '/role').val() === 'teacher')"
+      ".read": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && root.child('profiles/' + auth.uid + '/role').val() === 'super_admin'",
+      ".write": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && root.child('profiles/' + auth.uid + '/role').val() === 'super_admin'",
+      "$id": {
+        ".write": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && (root.child('profiles/' + auth.uid + '/role').val() === 'super_admin' || root.child('profiles/' + auth.uid + '/role').val() === 'admin' || root.child('profiles/' + auth.uid + '/role').val() === 'teacher') && !data.exists() && newData.exists()"
+      }
     },
     "advance_departments": {
       ".read": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && (root.child('profiles/' + auth.uid + '/role').val() === 'super_admin' || root.child('profiles/' + auth.uid + '/role').val() === 'admin' || root.child('profiles/' + auth.uid + '/role').val() === 'teacher')",
@@ -88,6 +94,14 @@
     "advance_submissions": {
       ".read": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && (root.child('profiles/' + auth.uid + '/role').val() === 'super_admin' || root.child('profiles/' + auth.uid + '/role').val() === 'admin' || root.child('profiles/' + auth.uid + '/role').val() === 'teacher')",
       ".write": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && (root.child('profiles/' + auth.uid + '/role').val() === 'super_admin' || root.child('profiles/' + auth.uid + '/role').val() === 'admin' || root.child('profiles/' + auth.uid + '/role').val() === 'teacher')"
+    },
+    "advance_fees": {
+      ".read": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && (root.child('profiles/' + auth.uid + '/role').val() === 'super_admin' || root.child('profiles/' + auth.uid + '/role').val() === 'admin')",
+      ".write": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && (root.child('profiles/' + auth.uid + '/role').val() === 'super_admin' || root.child('profiles/' + auth.uid + '/role').val() === 'admin')"
+    },
+    "advance_staff_payments": {
+      ".read": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && (root.child('profiles/' + auth.uid + '/role').val() === 'super_admin' || root.child('profiles/' + auth.uid + '/role').val() === 'admin')",
+      ".write": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && (root.child('profiles/' + auth.uid + '/role').val() === 'super_admin' || root.child('profiles/' + auth.uid + '/role').val() === 'admin')"
     }
   }
 }

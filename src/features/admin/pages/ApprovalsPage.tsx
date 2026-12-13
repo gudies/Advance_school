@@ -1,3 +1,5 @@
+import { Staff } from '../../../types/staff';
+import { LocalStorageAdapter } from '../../../services/adapters/localStorageAdapter';
 import React, { useState } from 'react';
 import { useAdmin } from '../hooks/useAdmin';
 import { useAuthStore } from '../../../stores/authStore';
@@ -51,6 +53,7 @@ export default function ApprovalsPage() {
     {
       header: 'Staff ID',
       accessorKey: 'staffId',
+      sortValue: (r) => { const w = new LocalStorageAdapter<Staff>('advance_staff').getById(r.staffId); return w ? `${w.firstName} ${w.lastName}` : r.staffId; },
       sortable: true
     },
     {

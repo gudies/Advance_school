@@ -1,3 +1,5 @@
+import { useSort } from '../../../hooks/useSort';
+import { Printable } from '../../../components/data-display/Printable';
 import { isCurrent } from '../../../types/student';
 import { getSettings, classOptions, defaultClass } from '../../../services/settings';
 import { useState, useMemo, useRef } from 'react';
@@ -48,6 +50,15 @@ export default function ReportCardsPage() {
     if (!selectedStudentId) return null;
     return generateReportCard(selectedStudentId, term, getSettings().academicYear);
   }, [generateReportCard, selectedStudentId, term]);
+
+  const { sorted, th } = useSort(reportCard?.results ?? [], {
+    subject: (r) => r.subject,
+    classWork: (r) => r.classWorkScore,
+    exam: (r) => r.examScore,
+    total: (r) => r.totalScore,
+    grade: (r) => Number(r.grade),
+    remark: (r) => r.remark,
+  });
 
   const handleDownloadPDF = async () => {
     const element = printAreaRef.current;
@@ -162,19 +173,20 @@ export default function ReportCardsPage() {
 
                 {/* Grades Table */}
                 <div className="border border-slate-200 rounded-xl overflow-hidden">
-                  <table className="w-full text-sm text-left border-collapse">
+                  <Printable title={`Results: ${reportCard.studentName}, ${reportCard.classLevel}, ${reportCard.term} ${reportCard.academicYear}`}>
+<table className="w-full text-sm text-left border-collapse">
                     <thead className="bg-slate-50 font-semibold text-slate-700 border-b border-slate-200">
                       <tr>
-                        <th className="px-6 py-3">Subject Name</th>
-                        <th className="px-6 py-3 text-center">Class average (30%)</th>
-                        <th className="px-6 py-3 text-center">Exam score (70%)</th>
-                        <th className="px-6 py-3 text-center">Total Score</th>
-                        <th className="px-6 py-3 text-center">WAEC Grade</th>
-                        <th className="px-6 py-3">Remarks</th>
+                        {th('subject', 'Subject Name', 'px-6 py-3')}
+                        {th('classWork', 'Class average (30%)', 'px-6 py-3 text-center')}
+                        {th('exam', 'Exam score (70%)', 'px-6 py-3 text-center')}
+                        {th('total', 'Total Score', 'px-6 py-3 text-center')}
+                        {th('grade', 'WAEC Grade', 'px-6 py-3 text-center')}
+                        {th('remark', 'Remarks', 'px-6 py-3')}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-slate-700 font-medium">
-                      {reportCard.results.map((res) => (
+                      {sorted.map((res) => (
                         <tr key={res.subject} className="hover:bg-slate-50/30 transition-colors">
                           <td className="px-6 py-3 font-semibold text-slate-800">{res.subject}</td>
                           <td className="px-6 py-3 text-center text-slate-500 font-light">{res.classWorkScore}%</td>
@@ -196,6 +208,7 @@ export default function ReportCardsPage() {
                       ))}
                     </tbody>
                   </table>
+</Printable>
                 </div>
 
                 {/* Summary Metrics */}

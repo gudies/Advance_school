@@ -1,3 +1,5 @@
+import { Printable } from '../../../../components/data-display/Printable';
+import { useSort } from '../../../../hooks/useSort';
 import { isCurrent } from '../../../../types/student';
 import { classOptions, defaultClass } from '../../../../services/settings';
 import { useState, useMemo } from 'react';
@@ -104,6 +106,10 @@ export default function MarkAttendancePage() {
     { label: 'Daily Attendance' }
   ];
 
+  const { sorted, th } = useSort(students, {
+    name: (s) => `${s.firstName} ${s.lastName}`,
+  });
+
   return (
     <PageWrapper
       title="Class Attendance Register"
@@ -195,17 +201,18 @@ export default function MarkAttendancePage() {
               </Button>
             </CardHeader>
             <CardBody className="overflow-x-auto">
+              <Printable>
               <table className="w-full text-xs text-left text-slate-500 dark:text-slate-400">
                 <thead className="text-[10px] text-slate-400 uppercase bg-slate-50 dark:bg-slate-900 border-b border-border-secondary">
                   <tr>
-                    <th className="px-6 py-3">Student Name</th>
+                    {th('name', 'Student Name', 'px-6 py-3')}
                     <th className="px-6 py-3 text-center">Attendance Status Selection</th>
                     <th className="px-6 py-3">Notes / Comments</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border-secondary">
                   {students.length > 0 ? (
-                    students.map((student) => {
+                    sorted.map((student) => {
                       const entry = entries[student.id] || { status: 'present', notes: '' };
 
                       return (
@@ -213,7 +220,7 @@ export default function MarkAttendancePage() {
                           <td className="px-6 py-4 font-bold text-slate-800 dark:text-slate-200">
                             {student.firstName} {student.lastName}
                           </td>
-                          <td className="px-6 py-3 text-center">
+                          <td className="px-6 py-3 text-center" data-print-value={entry.status}>
                             <div className="inline-flex rounded-lg border border-border-secondary p-0.5 bg-slate-50 dark:bg-slate-900 gap-1">
                               <button
                                 type="button"
@@ -282,6 +289,7 @@ export default function MarkAttendancePage() {
                   )}
                 </tbody>
               </table>
+              </Printable>
             </CardBody>
           </Card>
         </form>

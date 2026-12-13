@@ -3,6 +3,7 @@ import { LocalStorageAdapter } from '../../../services/adapters/localStorageAdap
 import { getSettings, SchoolSettings } from '../../../services/settings';
 export type { SchoolSettings };
 import { isCloud, createLogin } from '../../../services/cloud';
+import { visibleUsers } from '../../../stores/authStore';
 import { User } from '../../../types/auth';
 import { LeaveRequest } from '../../../types/staff';
 
@@ -23,13 +24,13 @@ export function useAdmin() {
   const settingsAdapter = useMemo(() => new LocalStorageAdapter<SchoolSettings>('advance_settings'), []);
   const logsAdapter = useMemo(() => new LocalStorageAdapter<ActivityLog>('advance_activity_logs'), []);
 
-  const [users, setUsers] = useState<User[]>(() => usersAdapter.getAll());
+  const [users, setUsers] = useState<User[]>(() => visibleUsers(usersAdapter.getAll()));
   const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(() => leaveAdapter.getAll());
   const [settings, setSettings] = useState<SchoolSettings>(getSettings);
   const [logs, setLogs] = useState<ActivityLog[]>(() => logsAdapter.getAll().sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
 
   const refreshUsers = useCallback(() => {
-    setUsers(usersAdapter.getAll());
+    setUsers(visibleUsers(usersAdapter.getAll()));
   }, [usersAdapter]);
 
   const refreshLeaveRequests = useCallback(() => {

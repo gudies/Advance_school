@@ -95,6 +95,9 @@ export default function StudentDetailPage() {
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back
           </Button>
+          <Button variant="outline" size="sm" onClick={() => navigate(`/finance?student=${student.id}`)}>
+            Fee Records
+          </Button>
           <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
             <Pencil className="h-4 w-4 mr-2" />
             Edit

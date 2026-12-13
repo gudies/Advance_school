@@ -1,3 +1,5 @@
+import { Printable } from '../../../components/data-display/Printable';
+import { useSort } from '../../../hooks/useSort';
 import { isCurrent } from '../../../types/student';
 import { getSettings, classOptions, defaultClass } from '../../../services/settings';
 import { useState, useMemo } from 'react';
@@ -189,6 +191,12 @@ export default function ExamResultsPage() {
     { label: 'Gradebook' }
   ];
 
+  const { sorted, th } = useSort(studentsInClass, {
+    name: (s) => `${s.firstName} ${s.lastName}`,
+    total: (s) => gradebookData.find((g) => g.studentId === s.id)?.totalScore ?? 0,
+    rank: (s) => gradebookData.find((g) => g.studentId === s.id)?.position ?? 0,
+  });
+
   return (
     <PageWrapper 
       title="Institutional Gradebook & Marks Entry" 
@@ -247,21 +255,22 @@ export default function ExamResultsPage() {
           </CardHeader>
           <CardBody>
             <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
+              <Printable>
               <table className="w-full text-sm text-left border-collapse">
                 <thead className="bg-slate-50 dark:bg-slate-800/50 font-semibold text-slate-700 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
                   <tr>
-                    <th className="px-6 py-4">Student Name</th>
+                    {th('name', 'Student Name', 'px-6 py-4')}
                     <th className="px-6 py-4">Class Work (Out of 100)</th>
                     <th className="px-6 py-4">End of Term Exam (Out of 100)</th>
-                    <th className="px-6 py-4">Weighted Total (30% + 70%)</th>
+                    {th('total', 'Weighted Total (30% + 70%)', 'px-6 py-4')}
                     <th className="px-6 py-4">WAEC Grade</th>
                     <th className="px-6 py-4">Remark</th>
-                    <th className="px-6 py-4 text-center">Rank</th>
+                    {th('rank', 'Rank', 'px-6 py-4 text-center')}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
                   {studentsInClass.length > 0 ? (
-                    studentsInClass.map((student) => {
+                    sorted.map((student) => {
                       const editScores = editingScores[student.id] || { classWork: 0, exam: 0 };
                       const compiled = gradebookData.find((g) => g.studentId === student.id);
 
@@ -318,6 +327,7 @@ export default function ExamResultsPage() {
                   )}
                 </tbody>
               </table>
+              </Printable>
             </div>
           </CardBody>
         </Card>

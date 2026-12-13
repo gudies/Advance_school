@@ -1,3 +1,5 @@
+import { Printable } from '../../../components/data-display/Printable';
+import { useSort } from '../../../hooks/useSort';
 import { useState, useMemo } from 'react';
 import { useStaff } from '../hooks/useStaff';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
@@ -103,6 +105,11 @@ export default function StaffAttendancePage() {
   const absentCount = Object.values(attendanceRecords).filter(r => r.status === 'absent').length;
   const lateCount = Object.values(attendanceRecords).filter(r => r.status === 'late').length;
 
+  const { sorted, th } = useSort(activeStaff, {
+    name: (s) => `${s.firstName} ${s.lastName}`,
+    role: (s) => s.role,
+  });
+
   return (
     <PageWrapper
       title="Staff Attendance"
@@ -150,11 +157,12 @@ export default function StaffAttendancePage() {
             <CardTitle>Attendance Register - {new Date(selectedDate).toLocaleDateString()}</CardTitle>
           </CardHeader>
           <div className="overflow-x-auto">
+            <Printable>
             <table className="w-full text-sm text-left">
               <thead className="bg-surface-secondary text-secondary font-medium border-b border-border-secondary uppercase text-xs">
                 <tr>
-                  <th className="px-6 py-3">Staff Name</th>
-                  <th className="px-6 py-3">Role</th>
+                  {th('name', 'Staff Name', 'px-6 py-3')}
+                  {th('role', 'Role', 'px-6 py-3')}
                   <th className="px-6 py-3 w-40">Status</th>
                   <th className="px-6 py-3 w-32">Check In</th>
                   <th className="px-6 py-3 w-32">Check Out</th>
@@ -162,7 +170,7 @@ export default function StaffAttendancePage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-secondary">
-                {activeStaff.map(staff => {
+                {sorted.map(staff => {
                   const record = attendanceRecords[staff.id];
                   if (!record) return null;
 
@@ -227,6 +235,7 @@ export default function StaffAttendancePage() {
                 })}
               </tbody>
             </table>
+            </Printable>
           </div>
         </Card>
       </div>

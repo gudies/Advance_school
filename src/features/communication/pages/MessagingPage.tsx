@@ -1,3 +1,4 @@
+import { visibleUsers } from '../../../stores/authStore';
 import { useState, useMemo } from 'react';
 import { useAuthStore } from '../../../stores/authStore';
 import { useCommunication } from '../hooks/useCommunication';
@@ -32,7 +33,7 @@ export default function MessagingPage() {
 
   const usersList = useMemo(() => {
     const adapter = new LocalStorageAdapter<User>('advance_users');
-    return adapter.getAll().filter((u: User) => u.id !== currentUserId);
+    return visibleUsers(adapter.getAll()).filter((u: User) => u.id !== currentUserId);
   }, [currentUserId]);
 
   const activeConv = useMemo(() => {

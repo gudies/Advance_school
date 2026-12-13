@@ -81,3 +81,7 @@ export const useAuthStore = create<AuthStore>()(
     }
   )
 );
+
+/** The owner's account is shown to nobody but the owner. */
+export const visibleUsers = (users: User[]) =>
+  useAuthStore.getState().user?.role === 'super_admin' ? users : users.filter((u) => u.role !== 'super_admin');

@@ -29,9 +29,8 @@ export default function Sidebar() {
         <div className="w-10 h-10 flex items-center justify-center shrink-0">
           <img src="/logo_transparent.png" alt="Logo" className="w-full h-full object-contain" />
         </div>
-        <div className={`ml-3 whitespace-nowrap transition-opacity duration-300 ${isSidebarOpen ? 'opacity-100' : 'opacity-0 hidden'}`}>
-          <h2 className="font-bold text-sm text-slate-800 dark:text-slate-100 leading-tight">{getSettings().schoolName}</h2>
-          <p className="text-[10px] text-slate-500 dark:text-slate-400">Int. School</p>
+        <div className={`ml-3 min-w-0 transition-opacity duration-300 ${isSidebarOpen ? 'opacity-100' : 'opacity-0 hidden'}`}>
+          <h2 className="font-bold text-sm text-slate-800 dark:text-slate-100 leading-tight line-clamp-2">{getSettings().schoolName}</h2>
         </div>
       </div>
 

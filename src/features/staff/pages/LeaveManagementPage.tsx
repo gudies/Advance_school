@@ -1,3 +1,4 @@
+import { Staff } from '../../../types/staff';
 import { isCloud } from '../../../services/cloud';
 import { useState, useMemo } from 'react';
 import { useStaff } from '../hooks/useStaff';
@@ -104,6 +105,7 @@ export default function LeaveManagementPage() {
     {
       header: 'Staff Member',
       accessorKey: 'staffId',
+      sortValue: (r) => { const w = new LocalStorageAdapter<Staff>('advance_staff').getById(r.staffId); return w ? `${w.firstName} ${w.lastName}` : r.staffId; },
       cell: (row) => (
         <div>
           <div className="font-semibold text-slate-900 dark:text-white">{getStaffName(row.staffId)}</div>

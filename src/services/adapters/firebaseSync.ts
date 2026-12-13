@@ -21,7 +21,12 @@ export const COLLECTIONS = [
   'advance_departments',
   'advance_assignments',
   'advance_submissions',
+  'advance_fees',
+  'advance_staff_payments',
 ];
+
+// Teachers never load money records; only the owner loads the audit log
+const OFFICE_ONLY = ['advance_fees', 'advance_staff_payments'];
 
 type Row = { id: string; timestamp?: string; createdAt?: string; permissions?: unknown[]; classLevel?: string };
 
@@ -29,6 +34,15 @@ type Row = { id: string; timestamp?: string; createdAt?: string; permissions?: u
 const remotePath = (key: string) => (key === 'advance_users' ? 'profiles' : key);
 
 let queue: Promise<unknown> = Promise.resolve();
+let failures = 0;
+
+/** Waits for pending saves and says how many failed since the last call. */
+export async function flushChanges(): Promise<number> {
+  await queue;
+  const count = failures;
+  failures = 0;
+  return count;
+}
 
 /** Sends only the records that changed, so one device cannot overwrite another's whole list. */
 export function pushChanges(key: string, before: Row[], after: Row[]): void {
@@ -45,6 +59,7 @@ export function pushChanges(key: string, before: Row[], after: Row[]): void {
     queue = queue
       .then(() => dbRequest(`${remotePath(key)}/${id}`, value ? 'PUT' : 'DELETE', value ?? undefined))
       .catch((error) => {
+        failures += 1;
         console.error(`Could not save ${key}/${id}:`, error);
         useNotificationStore.getState().addToast({
           type: 'error',
@@ -61,10 +76,21 @@ type Data = Record<string, Row> | null;
 const toRows = (data: Data): Row[] =>
   Object.entries(data ?? {}).map(([id, row]) => ({ ...row, id }));
 
-/** Staff read whole lists. */
-async function readAsStaff(): Promise<Row[][]> {
-  const results = await Promise.all(COLLECTIONS.map((key) => dbRequest(remotePath(key))));
-  return results.map(toRows);
+/** Staff read the lists their role allows. */
+async function readAsStaff(user: User): Promise<Row[][]> {
+  return Promise.all(COLLECTIONS.map(async (key) => {
+    if (user.role === 'teacher' && OFFICE_ONLY.includes(key)) return [];
+    if (user.role !== 'super_admin') {
+      if (key === 'advance_activity_logs') return [];
+      // Everyone else may list accounts by role, which leaves out the owner's
+      if (key === 'advance_users') {
+        const lists = await Promise.all(['admin', 'teacher', 'parent'].map(async (role) =>
+          toRows(await dbRequest('profiles', 'GET', undefined, { orderBy: 'role', equalTo: role }))));
+        return lists.flat();
+      }
+    }
+    return toRows(await dbRequest(remotePath(key)));
+  }));
 }
 
 /** Parents may only ask for their own children and public notices; the database rules refuse anything wider. */
@@ -94,7 +120,7 @@ async function readAsParent(user: User): Promise<Row[][]> {
 /** Replaces the local copy with the database. Throws if anything cannot be read. */
 export async function pullAll(user: User): Promise<void> {
   await queue;
-  const results = user.role === 'parent' ? await readAsParent(user) : await readAsStaff();
+  const results = user.role === 'parent' ? await readAsParent(user) : await readAsStaff(user);
   COLLECTIONS.forEach((key, i) => {
     const rows = results[i];
     rows.sort((a, b) => String(a.timestamp ?? a.createdAt ?? '').localeCompare(String(b.timestamp ?? b.createdAt ?? '')));

@@ -1,3 +1,5 @@
+import { Printable } from '../../../../components/data-display/Printable';
+import { useSort } from '../../../../hooks/useSort';
 import { useMemo } from 'react';
 import { useAuthStore } from '../../../../stores/authStore';
 import { useTeacher } from '../hooks/useTeacher';
@@ -26,6 +28,13 @@ export default function TeacherDashboardPage() {
     { label: 'Teacher Portal' },
     { label: 'Dashboard' }
   ];
+
+  const { sorted, th } = useSort(timetable, {
+    day: (e) => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].indexOf(e.day),
+    time: (e) => e.time,
+    subject: (e) => e.subject,
+    classLevel: (e) => e.classLevel,
+  });
 
   return (
     <PageWrapper
@@ -67,18 +76,19 @@ export default function TeacherDashboardPage() {
               </CardTitle>
             </CardHeader>
             <CardBody className="overflow-x-auto">
+              <Printable>
               <table className="w-full text-xs text-left text-slate-500 dark:text-slate-400">
                 <thead className="text-[10px] text-slate-400 uppercase bg-slate-50 dark:bg-slate-900 border-b border-border-secondary">
                   <tr>
-                    <th className="px-4 py-3">Day</th>
-                    <th className="px-4 py-3">Time slot</th>
-                    <th className="px-4 py-3">Subject</th>
-                    <th className="px-4 py-3">Class Level</th>
+                    {th('day', 'Day', 'px-4 py-3')}
+                    {th('time', 'Time slot', 'px-4 py-3')}
+                    {th('subject', 'Subject', 'px-4 py-3')}
+                    {th('classLevel', 'Class Level', 'px-4 py-3')}
                     <th className="px-4 py-3">Classroom</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border-secondary">
-                  {timetable.map((entry) => (
+                  {sorted.map((entry) => (
                     <tr key={entry.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/10">
                       <td className="px-4 py-3 font-semibold text-slate-800 dark:text-slate-200">{entry.day}</td>
                       <td className="px-4 py-3">{entry.time}</td>
@@ -89,6 +99,7 @@ export default function TeacherDashboardPage() {
                   ))}
                 </tbody>
               </table>
+              </Printable>
             </CardBody>
           </Card>
 

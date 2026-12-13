@@ -1,3 +1,5 @@
+import { Printable } from '../../../../components/data-display/Printable';
+import { useSort } from '../../../../hooks/useSort';
 import { isCurrent } from '../../../../types/student';
 import { classOptions, defaultClass } from '../../../../services/settings';
 import { useState, useMemo } from 'react';
@@ -190,6 +192,10 @@ export default function GradeEntryPage() {
     { label: 'Grade Entry Book' }
   ];
 
+  const { sorted, th } = useSort(students, {
+    name: (s) => `${s.firstName} ${s.lastName}`,
+  });
+
   return (
     <PageWrapper
       title="Grade Entry Book"
@@ -238,10 +244,11 @@ export default function GradeEntryPage() {
               </Button>
             </CardHeader>
             <CardBody className="overflow-x-auto">
+              <Printable>
               <table className="w-full text-xs text-left text-slate-500 dark:text-slate-400">
                 <thead className="text-[10px] text-slate-400 uppercase bg-slate-50 dark:bg-slate-900 border-b border-border-secondary">
                   <tr>
-                    <th className="px-6 py-3">Student Name</th>
+                    {th('name', 'Student Name', 'px-6 py-3')}
                     <th className="px-6 py-3">Class Work (Max 30)</th>
                     <th className="px-6 py-3">Exam Score (Max 70)</th>
                     <th className="px-6 py-3">Weighted Total (100%)</th>
@@ -251,7 +258,7 @@ export default function GradeEntryPage() {
                 </thead>
                 <tbody className="divide-y divide-border-secondary">
                   {students.length > 0 ? (
-                    students.map((student) => {
+                    sorted.map((student) => {
                       const studScore = scores[student.id] || { test: 0, exam: 0 };
                       const total = studScore.test + studScore.exam;
                       const grading = calculateGradePoint(studScore.test, studScore.exam);
@@ -304,6 +311,7 @@ export default function GradeEntryPage() {
                   )}
                 </tbody>
               </table>
+              </Printable>
             </CardBody>
           </Card>
         </form>

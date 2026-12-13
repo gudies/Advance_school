@@ -116,6 +116,7 @@ export default function DepartmentsPage() {
     {
       header: 'Department Head',
       accessorKey: 'headId',
+      sortValue: (d) => getHeadName(d.headId),
       cell: (row) => (
         <div className="flex items-center gap-2 text-xs">
           <Award size={14} className="text-amber-500 shrink-0" />
@@ -126,6 +127,7 @@ export default function DepartmentsPage() {
     {
       header: 'Staff Count',
       accessorKey: 'id',
+      sortValue: (d) => staffList.filter((x) => x.departmentId === d.id).length,
       cell: (row) => (
         <span className="font-bold text-slate-900 dark:text-white">{getStaffCount(row.id)} employees</span>
       )

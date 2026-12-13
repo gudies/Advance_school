@@ -1,7 +1,7 @@
 # Camied Behills School Records
 
 Record keeping for students, staff, attendance, academics and school communication.
-It has no financial features.
+Fees and staff payments are recorded for the office; the app never collects or sends money.
 
 ## Run it
 

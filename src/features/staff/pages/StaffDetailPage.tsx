@@ -122,6 +122,9 @@ export default function StaffDetailPage() {
           <Button variant="outline" size="sm" onClick={() => navigate('/staff')}>
             <ArrowLeft className="h-4 w-4 mr-2" /> Back
           </Button>
+          <Button variant="outline" size="sm" onClick={() => navigate(`/finance?staff=${staff.id}`)}>
+            Payment Records
+          </Button>
           <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
             <Edit className="h-4 w-4 mr-2" /> Edit Staff
           </Button>

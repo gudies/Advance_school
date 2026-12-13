@@ -35,6 +35,8 @@ export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
       { label: 'Assessments', path: '/academics/assessments', icon: 'PenTool' },
       { label: 'Attendance', path: '/academics/attendance', icon: 'CalendarCheck' },
     ]},
+    { label: 'Finance', path: '/finance', icon: 'Wallet' },
+    { label: 'Backup & Restore', path: '/backup', icon: 'DatabaseBackup' },
     { label: 'Communication', path: '/communication', icon: 'MessageSquare', children: [
       { label: 'Announcements', path: '/communication/announcements', icon: 'Megaphone' },
       { label: 'Messages', path: '/communication/messages', icon: 'Mail' },
@@ -42,16 +44,39 @@ export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
     ]},
     { label: 'Reports', path: '/reports', icon: 'FileBarChart', children: [
       { label: 'Academic', path: '/reports/academic', icon: 'BookOpen' },
-      { label: 'Audit', path: '/reports/audit', icon: 'Shield' },
     ]},
   ],
   admin: [
     { label: 'Dashboard', path: '/dashboard', icon: 'LayoutDashboard' },
-    { label: 'Students', path: '/students', icon: 'GraduationCap' },
-    { label: 'Staff', path: '/staff', icon: 'Briefcase' },
-    { label: 'Academics', path: '/academics', icon: 'BookOpen' },
-    { label: 'Communication', path: '/communication', icon: 'MessageSquare' },
-    { label: 'Reports', path: '/reports', icon: 'FileBarChart' },
+    { label: 'Students', path: '/students', icon: 'GraduationCap', children: [
+      { label: 'All Students', path: '/students', icon: 'Users' },
+      { label: 'Enrollment', path: '/students/enroll', icon: 'UserPlus' },
+      { label: 'Admissions', path: '/students/admissions', icon: 'ClipboardList' },
+    ]},
+    { label: 'Staff', path: '/staff', icon: 'Briefcase', children: [
+      { label: 'All Staff', path: '/staff', icon: 'Users' },
+      { label: 'Register Staff', path: '/staff/register', icon: 'UserPlus' },
+      { label: 'Attendance', path: '/staff/attendance', icon: 'CalendarCheck' },
+      { label: 'Leave Management', path: '/staff/leave', icon: 'CalendarOff' },
+      { label: 'Departments', path: '/staff/departments', icon: 'Building2' },
+    ]},
+    { label: 'Academics', path: '/academics', icon: 'BookOpen', children: [
+      { label: 'Overview', path: '/academics', icon: 'BarChart3' },
+      { label: 'Exam Results', path: '/academics/results', icon: 'ClipboardList' },
+      { label: 'Report Cards', path: '/academics/report-cards', icon: 'FileText' },
+      { label: 'Assessments', path: '/academics/assessments', icon: 'PenTool' },
+      { label: 'Attendance', path: '/academics/attendance', icon: 'CalendarCheck' },
+    ]},
+    { label: 'Finance', path: '/finance', icon: 'Wallet' },
+    { label: 'Backup & Restore', path: '/backup', icon: 'DatabaseBackup' },
+    { label: 'Communication', path: '/communication', icon: 'MessageSquare', children: [
+      { label: 'Announcements', path: '/communication/announcements', icon: 'Megaphone' },
+      { label: 'Messages', path: '/communication/messages', icon: 'Mail' },
+      { label: 'Events', path: '/communication/events', icon: 'Calendar' },
+    ]},
+    { label: 'Reports', path: '/reports', icon: 'FileBarChart', children: [
+      { label: 'Academic', path: '/reports/academic', icon: 'BookOpen' },
+    ]},
   ],
   teacher: [
     { label: 'Dashboard', path: '/teacher', icon: 'LayoutDashboard' },
@@ -76,7 +101,7 @@ export const ROLE_HOME: Record<UserRole, string> = {
   parent: '/parent',
 };
 
-const OFFICE_SECTIONS = ['dashboard', 'students', 'staff', 'academics', 'reports', 'communication'];
+const OFFICE_SECTIONS = ['dashboard', 'students', 'staff', 'academics', 'reports', 'communication', 'finance', 'backup'];
 
 /** Top-level URL sections each role may open. */
 export const ROLE_SECTIONS: Record<UserRole, string[]> = {

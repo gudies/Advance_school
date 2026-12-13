@@ -206,7 +206,7 @@ export default function DashboardPage() {
             </CardBody>
           </Card>
 
-          <Card className="lg:col-span-2">
+          {user.role === 'super_admin' && <Card className="lg:col-span-2">
             <CardHeader>
               <CardTitle>Recent Activity</CardTitle>
             </CardHeader>
@@ -222,7 +222,7 @@ export default function DashboardPage() {
                 </div>
               ))}
             </CardBody>
-          </Card>
+          </Card>}
         </div>
       </div>
   );

@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { Printable } from './Printable';
 
 export interface Column<T> {
   header: string;
   accessorKey: keyof T | string;
   cell?: (item: T) => React.ReactNode;
   sortable?: boolean;
+  /** What to sort by, when the column is worked out rather than stored. */
+  sortValue?: (item: T) => string | number;
 }
 
 export interface DataTableProps<T> {
@@ -15,7 +18,10 @@ export interface DataTableProps<T> {
   searchPlaceholder?: string;
   searchKey?: keyof T;
   pageSize?: number;
+  printTitle?: string;
 }
+
+const isActions = (key: unknown, header: string) => key === 'actions' || (key === 'id' && /action/i.test(header));
 
 export function DataTable<T>({
   data,
@@ -23,11 +29,13 @@ export function DataTable<T>({
   searchPlaceholder = 'Search...',
   searchKey,
   pageSize = 10,
+  printTitle,
 }: DataTableProps<T>) {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortKey, setSortKey] = useState<keyof T | string | null>(null);
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [currentPage, setCurrentPage] = useState(1);
+  const [showAll, setShowAll] = useState(false);
 
   // Sorting logic
   const handleSort = (key: keyof T | string) => {
@@ -53,34 +61,30 @@ export function DataTable<T>({
     }
 
     // Sort
-    if (sortKey) {
+    const column = columns.find((c) => c.accessorKey === sortKey);
+    if (column) {
+      const valueOf = (item: T) => {
+        if (column.sortValue) return column.sortValue(item);
+        const value = item[column.accessorKey as keyof T] as unknown;
+        // e.g. a guardian is sorted by name
+        return value && typeof value === 'object' ? (value as { name?: string }).name ?? '' : (value as string | number) ?? '';
+      };
       result.sort((a, b) => {
-        const valA = a[sortKey as keyof T];
-        const valB = b[sortKey as keyof T];
-
-        if (valA === undefined || valB === undefined) return 0;
-        if (valA === null) return 1;
-        if (valB === null) return -1;
-
-        if (typeof valA === 'number' && typeof valB === 'number') {
-          return sortOrder === 'asc' ? valA - valB : valB - valA;
-        }
-
-        return sortOrder === 'asc'
-          ? String(valA).localeCompare(String(valB))
-          : String(valB).localeCompare(String(valA));
+        const order = String(valueOf(a)).localeCompare(String(valueOf(b)), undefined, { numeric: true });
+        return sortOrder === 'asc' ? order : -order;
       });
     }
 
     return result;
-  }, [data, searchTerm, searchKey, sortKey, sortOrder]);
+  }, [data, columns, searchTerm, searchKey, sortKey, sortOrder]);
 
   // Pagination
   const totalPages = Math.ceil(filteredData.length / pageSize) || 1;
   const paginatedData = React.useMemo(() => {
+    if (showAll) return filteredData;
     const start = (currentPage - 1) * pageSize;
     return filteredData.slice(start, start + pageSize);
-  }, [filteredData, currentPage, pageSize]);
+  }, [filteredData, currentPage, pageSize, showAll]);
 
   return (
     <div className="flex flex-col space-y-4">
@@ -102,24 +106,29 @@ export function DataTable<T>({
       )}
 
       {/* Table container */}
+      <Printable title={printTitle} showAll={setShowAll}>
       <div className="w-full overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900">
         <table className="w-full border-collapse text-left text-sm">
           <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-700 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800 font-semibold">
             <tr>
-              {columns.map((col, idx) => (
+              {columns.map((col, idx) => {
+                const sortable = col.sortable !== false && !isActions(col.accessorKey, col.header);
+                return (
                 <th
                   key={idx}
-                  onClick={() => col.sortable && handleSort(col.accessorKey)}
-                  className={`px-6 py-4 select-none ${col.sortable ? 'cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800' : ''}`}
+                  data-noprint={isActions(col.accessorKey, col.header) || undefined}
+                  onClick={() => sortable && handleSort(col.accessorKey)}
+                  className={`px-6 py-4 select-none ${sortable ? 'cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800' : ''}`}
                 >
                   <div className="flex items-center gap-1">
                     {col.header}
-                    {col.sortable && sortKey === col.accessorKey && (
+                    {sortable && sortKey === col.accessorKey && (
                       sortOrder === 'asc' ? <ChevronUp className="h-4 w-4 text-primary-500" /> : <ChevronDown className="h-4 w-4 text-primary-500" />
                     )}
                   </div>
                 </th>
-              ))}
+                );
+              })}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300 font-medium">
@@ -143,6 +152,7 @@ export function DataTable<T>({
           </tbody>
         </table>
       </div>
+      </Printable>
 
       {/* Pagination controls */}
       {totalPages > 1 && (

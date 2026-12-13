@@ -1,3 +1,5 @@
+import FinancePage from '../features/finance/pages/FinancePage';
+import BackupPage from '../features/backup/pages/BackupPage';
 import { useState, useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from '../features/auth/pages/LoginPage';
@@ -94,10 +96,12 @@ export default function App() {
         <Route path="/academics/assessments" element={<AssessmentsPage />} />
         <Route path="/academics/attendance" element={<AcademicAttendancePage />} />
 
+        <Route path="/finance" element={<FinancePage />} />
+        <Route path="/backup" element={<BackupPage />} />
+
         {/* Reports Module Routes */}
         <Route path="/reports" element={<Navigate to="/reports/academic" replace />} />
         <Route path="/reports/academic" element={<AcademicOverviewPage />} />
-        <Route path="/reports/audit" element={<ActivityLogPage />} />
 
         {/* Parent Portal Routes */}
         <Route path="/parent" element={<ParentDashboardPage />} />
