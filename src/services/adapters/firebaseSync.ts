@@ -107,6 +107,7 @@ async function readAsParent(user: User): Promise<Row[][]> {
     advance_students: children,
     advance_student_attendance: await perChild('advance_student_attendance'),
     advance_exam_results: await perChild('advance_exam_results'),
+    advance_fees: await perChild('advance_fees'),
     advance_assessments: toRows(await dbRequest('advance_assessments')),
     advance_settings: toRows(await dbRequest('advance_settings')),
     advance_announcements: [

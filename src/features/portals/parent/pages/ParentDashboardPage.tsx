@@ -6,7 +6,9 @@ import { PageWrapper } from '../../../../components/layout/PageWrapper';
 import { Card, CardHeader, CardTitle, CardBody } from '../../../../components/ui/Card';
 import { StatCard } from '../../../../components/data-display/StatCard';
 import { Badge } from '../../../../components/ui/Badge';
-import { GraduationCap, Calendar, Megaphone, User } from 'lucide-react';
+import { GraduationCap, Calendar, Megaphone, User, AlertTriangle } from 'lucide-react';
+import { feeDebts } from '../../../../services/fees';
+import { money } from '../../../../types/finance';
 import { Link } from 'react-router-dom';
 
 export default function ParentDashboardPage() {
@@ -55,6 +57,8 @@ export default function ParentDashboardPage() {
     };
   }, [activeChild, getAttendanceForChild, getResultsForChild]);
 
+  const debts = feeDebts();
+
   const breadcrumbs = [
     { label: 'Parent Portal' },
     { label: 'Dashboard' }
@@ -67,6 +71,16 @@ export default function ParentDashboardPage() {
       breadcrumbs={breadcrumbs}
     >
       <div className="space-y-6">
+        {children.filter((child) => debts.has(child.id)).map((child) => (
+          <div key={child.id} role="alert" className="p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 dark:bg-amber-950/30 dark:text-amber-200 dark:border-amber-800">
+            <p className="font-semibold flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 shrink-0" />
+              School fees owing for {child.firstName} {child.lastName}: {money(debts.get(child.id)!)}
+            </p>
+            <p className="text-sm mt-1">If you have already paid, please contact the school office with your receipt.</p>
+          </div>
+        ))}
+
         {/* Child Selector */}
         {children.length > 1 && (
           <div className="flex items-center gap-3 p-4 bg-surface-primary rounded-xl border border-border-secondary">
