@@ -30,6 +30,7 @@ const MESSAGES: Record<string, string> = {
   INVALID_LOGIN_CREDENTIALS: 'Invalid email or password',
   EMAIL_EXISTS: 'That email already has a login',
   TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many attempts. Try again later.',
+  WEAK_PASSWORD: 'Choose a longer password',
   USER_DISABLED: 'This account has been disabled',
 };
 
@@ -55,11 +56,17 @@ export async function signIn(email: string, password: string): Promise<string> {
 
 export const sendPasswordEmail = (email: string) => identity('sendOobCode', { requestType: 'PASSWORD_RESET', email });
 
-/** Creates a login without replacing the current session, then emails a link to set the password. */
-export async function createLogin(email: string): Promise<string> {
-  const data = await identity('signUp', { email, password: crypto.randomUUID(), returnSecureToken: true });
-  await sendPasswordEmail(email);
+/** Creates a login with a starting password, without replacing the current session. */
+export async function createLogin(email: string, password: string): Promise<string> {
+  const data = await identity('signUp', { email, password, returnSecureToken: true });
   return data.localId;
+}
+
+/** Changes the signed-in person's own password. */
+export async function changePassword(password: string): Promise<void> {
+  const { idToken } = await token();
+  const data = await identity('update', { idToken, password, returnSecureToken: true });
+  saveSession(data.localId, data.idToken, data.refreshToken, data.expiresIn);
 }
 
 async function token(): Promise<Session> {

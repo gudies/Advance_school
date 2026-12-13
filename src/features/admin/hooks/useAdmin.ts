@@ -54,10 +54,11 @@ export function useAdmin() {
     refreshLogs();
   }, [logsAdapter, refreshLogs]);
 
-  const createUser = useCallback(async (newUser: Omit<User, 'createdAt'>, actorId: string, actorName: string) => {
+  const createUser = useCallback(async (newUser: Omit<User, 'createdAt'>, actorId: string, actorName: string, password = '') => {
     const user: User = {
       ...newUser,
-      id: isCloud ? await createLogin(newUser.email) : newUser.id,
+      id: isCloud ? await createLogin(newUser.email, password) : newUser.id,
+      ...(isCloud ? { mustChangePassword: true } : {}),
       createdAt: new Date().toISOString()
     };
     usersAdapter.create(user);

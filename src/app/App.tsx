@@ -1,3 +1,4 @@
+import AccountPage from '../features/auth/pages/AccountPage';
 import FinancePage from '../features/finance/pages/FinancePage';
 import BackupPage from '../features/backup/pages/BackupPage';
 import { useState, useEffect } from 'react';
@@ -97,6 +98,7 @@ export default function App() {
         <Route path="/academics/attendance" element={<AcademicAttendancePage />} />
 
         <Route path="/finance" element={<FinancePage />} />
+        <Route path="/account" element={<AccountPage />} />
         <Route path="/backup" element={<BackupPage />} />
 
         {/* Reports Module Routes */}

@@ -4,14 +4,27 @@ import { ROLE_HOME, ROLE_SECTIONS } from '../../constants/roles';
 import { useUIStore } from '../../stores/uiStore';
 import Sidebar from './Sidebar';
 import Header from './Header';
+import { ChangePasswordForm } from '../../features/auth/ChangePasswordForm';
 
 export default function DashboardLayout() {
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, user, logout } = useAuthStore();
   const { pathname } = useLocation();
   const { isSidebarOpen } = useUIStore();
 
   if (!isAuthenticated || !user) {
     return <Navigate to="/login" replace />;
+  }
+
+  // A given password must be replaced before anything else is shown
+  if (user.mustChangePassword) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-4 bg-surface-secondary">
+        <h1 className="text-xl font-bold">Choose your own password</h1>
+        <p className="text-sm text-secondary text-center">You signed in with a starting password. Change it to continue.</p>
+        <ChangePasswordForm />
+        <button type="button" onClick={logout} className="text-sm underline">Logout</button>
+      </div>
+    );
   }
 
   if (!ROLE_SECTIONS[user.role].includes(pathname.split('/')[1])) {

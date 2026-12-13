@@ -7,6 +7,9 @@
         ".write": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && root.child('profiles/' + auth.uid + '/role').val() === 'super_admin'",
         "role": {
           ".validate": "newData.val() !== 'super_admin' || $uid === auth.uid"
+        },
+        "mustChangePassword": {
+          ".write": "auth != null && auth.uid === $uid && data.val() === true && newData.val() === false"
         }
       },
       ".indexOn": [

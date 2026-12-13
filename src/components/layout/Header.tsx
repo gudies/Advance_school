@@ -1,7 +1,9 @@
+import { Link } from 'react-router-dom';
+import { isCloud } from '../../services/cloud';
 import { useAuthStore } from '../../stores/authStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useConfirmationStore } from '../../stores/confirmationStore';
-import { Menu, Sun, Moon, LogOut } from 'lucide-react';
+import { Menu, Sun, Moon, LogOut, KeyRound } from 'lucide-react';
 
 export default function Header() {
   const { logout } = useAuthStore();
@@ -33,6 +35,13 @@ export default function Header() {
         >
           {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
         </button>
+
+        {isCloud && (
+          <Link to="/account" title="Change password" className="flex items-center gap-2 p-2 rounded-md text-secondary hover:bg-surface-tertiary transition-colors">
+            <KeyRound size={18} />
+            <span className="text-sm font-medium hidden sm:block">Password</span>
+          </Link>
+        )}
 
         <div className="h-8 w-[1px] bg-border-secondary mx-1"></div>
 

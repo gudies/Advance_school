@@ -22,6 +22,8 @@ export interface User {
   lastLogin?: DateString;
   createdAt: DateString;
   permissions: Permission[];
+  /** Set while the person still has the password they were given. */
+  mustChangePassword?: boolean;
 }
 
 export interface LoginCredentials {

@@ -105,10 +105,10 @@ const OFFICE_SECTIONS = ['dashboard', 'students', 'staff', 'academics', 'reports
 
 /** Top-level URL sections each role may open. */
 export const ROLE_SECTIONS: Record<UserRole, string[]> = {
-  super_admin: [...OFFICE_SECTIONS, 'admin'],
-  admin: OFFICE_SECTIONS,
-  teacher: ['teacher'],
-  parent: ['parent'],
+  super_admin: [...OFFICE_SECTIONS, 'admin', 'account'],
+  admin: [...OFFICE_SECTIONS, 'account'],
+  teacher: ['teacher', 'account'],
+  parent: ['parent', 'account'],
 };
 
 export const ROLE_LABELS: Record<UserRole, string> = {

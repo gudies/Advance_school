@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useAdmin } from '../hooks/useAdmin';
 import { useAuthStore } from '../../../stores/authStore';
 import { useNotificationStore } from '../../../stores/notificationStore';
@@ -52,6 +52,10 @@ export default function UserManagementPage() {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<UserRole>('teacher');
   const [selectedPermissions, setSelectedPermissions] = useState<Permission[]>([]);
+  // Typed by the owner and kept only while this page is open
+  const [startPassword, setStartPassword] = useState('');
+  const [saving, setSaving] = useState(false);
+  const busy = useRef(false); // blocks a second click before the screen updates
 
   const handleOpenCreateModal = () => {
     setEditingUser(null);
@@ -86,13 +90,24 @@ export default function UserManagementPage() {
 
   const handleSaveUser = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentUser) return;
+    if (!currentUser || busy.current) return;
 
     if (!firstName || !lastName || !email) {
       addToast({ type: 'error', message: 'Please fill in all required fields.' });
       return;
     }
 
+    if (!editingUser && users.some((u) => u.email.toLowerCase() === email.trim().toLowerCase())) {
+      addToast({ type: 'error', message: 'There is already an account with that email.' });
+      return;
+    }
+    if (!editingUser && isCloud && startPassword.length < 8) {
+      addToast({ type: 'error', message: 'Enter a starting password of at least 8 characters.' });
+      return;
+    }
+
+    busy.current = true;
+    setSaving(true);
     try {
       if (editingUser) {
         // Edit User
@@ -117,13 +132,15 @@ export default function UserManagementPage() {
           status: 'active',
           permissions: selectedPermissions
         };
-        await createUser(newUser, currentUser.id, `${currentUser.firstName} ${currentUser.lastName}`);
-        addToast({ type: 'success', message: isCloud ? 'User created. They have been emailed a link to set a password.' : 'User created successfully!' });
+        await createUser(newUser, currentUser.id, `${currentUser.firstName} ${currentUser.lastName}`, startPassword);
+        addToast({ type: 'success', message: isCloud ? 'User created. Give them the starting password; they will change it when they first sign in.' : 'User created successfully!' });
       }
       setIsModalOpen(false);
     } catch (err) {
       addToast({ type: 'error', message: err instanceof Error ? err.message : 'An error occurred while saving.' });
     }
+    busy.current = false;
+    setSaving(false);
   };
 
   const handleToggleStatus = (user: User) => {
@@ -288,6 +305,20 @@ export default function UserManagementPage() {
             )}
           </div>
 
+          {!editingUser && isCloud && (
+            <div>
+              <Input
+                label="Starting Password *"
+                type="text"
+                autoComplete="off"
+                placeholder="At least 8 characters"
+                value={startPassword}
+                onChange={(e) => setStartPassword(e.target.value)}
+              />
+              <p className="text-xs text-slate-500 -mt-3">Give this to the person. They must change it the first time they sign in.</p>
+            </div>
+          )}
+
           {role === 'parent' && (
             <p className="text-xs text-slate-500">
               A parent sees the children whose guardian email is exactly this address. Set it on each child's record.
@@ -333,7 +364,7 @@ export default function UserManagementPage() {
             <Button variant="secondary" type="button" onClick={() => setIsModalOpen(false)}>
               Cancel
             </Button>
-            <Button variant="primary" type="submit">
+            <Button variant="primary" type="submit" isLoading={saving} disabled={saving}>
               {editingUser ? 'Save Changes' : 'Create Account'}
             </Button>
           </div>
