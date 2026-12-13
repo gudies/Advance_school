@@ -1,7 +1,7 @@
 {
   "rules": {
     "profiles": {
-      ".read": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active'",
+      ".read": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && (root.child('profiles/' + auth.uid + '/role').val() === 'super_admin' || root.child('profiles/' + auth.uid + '/role').val() === 'admin' || root.child('profiles/' + auth.uid + '/role').val() === 'teacher')",
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && root.child('profiles/' + auth.uid + '/status').val() === 'active' && root.child('profiles/' + auth.uid + '/role').val() === 'super_admin'"
