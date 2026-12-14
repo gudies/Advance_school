@@ -135,3 +135,10 @@ export async function pullAll(user: User): Promise<void> {
 }
 
 export const clearLocalRecords = () => COLLECTIONS.forEach((key) => localStorage.removeItem(key));
+
+/** Re-reads the audit log. Only the owner is allowed to. */
+export async function refreshActivityLog() {
+  await queue;
+  const rows = toRows(await dbRequest('advance_activity_logs'));
+  localStorage.setItem('advance_activity_logs', JSON.stringify(rows));
+}

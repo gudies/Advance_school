@@ -24,7 +24,7 @@ export default function ApprovalsPage() {
 
   const handleApproveLeave = (id: string) => {
     if (!user) return;
-    approveLeave(id, user.id, user.id, `${user.firstName} ${user.lastName}`);
+    approveLeave(id);
     addToast({ type: 'success', message: 'Leave request approved successfully!' });
   };
 
@@ -42,7 +42,7 @@ export default function ApprovalsPage() {
       return;
     }
 
-    rejectLeave(rejectingItem, user.id, rejectionRemarks, user.id, `${user.firstName} ${user.lastName}`);
+    rejectLeave(rejectingItem, rejectionRemarks);
     addToast({ type: 'success', message: 'Leave request rejected.' });
     setRejectingItem(null);
   };

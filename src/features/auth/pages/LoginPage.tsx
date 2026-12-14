@@ -1,3 +1,4 @@
+import { note } from '../../../services/audit';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isCloud, sendPasswordEmail } from '../../../services/cloud';
@@ -22,6 +23,7 @@ export default function LoginPage() {
     // Check if auth was successful (the store sets isAuthenticated)
     const { isAuthenticated, user } = useAuthStore.getState();
     if (isAuthenticated && user) {
+      note('SIGN_IN', 'Signed in');
       // Redirect based on role
       switch (user.role) {
         case 'super_admin':

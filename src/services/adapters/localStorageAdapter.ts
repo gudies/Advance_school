@@ -1,5 +1,6 @@
 import { IBaseRepository } from '../repositories/baseRepository';
 import { pushChanges } from './firebaseSync';
+import { record } from '../audit';
 
 export class LocalStorageAdapter<T extends { id: string }> implements IBaseRepository<T> {
   private storageKey: string;
@@ -24,6 +25,7 @@ export class LocalStorageAdapter<T extends { id: string }> implements IBaseRepos
       localStorage.setItem(this.storageKey, JSON.stringify(items));
       // Background sync to the school database (non-blocking)
       pushChanges(this.storageKey, before, items);
+      record(this.storageKey, before as unknown as Parameters<typeof record>[1], items as unknown as Parameters<typeof record>[2]);
     } catch (error) {
       console.error(`Error saving to localStorage [${this.storageKey}]:`, error);
     }

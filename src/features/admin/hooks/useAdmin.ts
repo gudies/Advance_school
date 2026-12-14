@@ -102,7 +102,7 @@ export function useAdmin() {
     logActivity(actorId, actorName, 'UPDATE_SETTINGS', `Updated global school settings: Term=${newSettings.activeTerm}, Year=${newSettings.academicYear}`);
   }, [settingsAdapter, logActivity]);
 
-  const approveLeave = useCallback((leaveId: string, _reviewerId: string, actorId: string, actorName: string) => {
+  const approveLeave = useCallback((leaveId: string, ) => {
     const req = leaveAdapter.getById(leaveId);
     if (req) {
       const updated: LeaveRequest = {
@@ -110,12 +110,11 @@ export function useAdmin() {
         status: 'approved'
       };
       leaveAdapter.update(leaveId, updated);
-      logActivity(actorId, actorName, 'APPROVE_LEAVE', `Approved leave request for staff ID ${req.staffId} (${req.type})`);
       refreshLeaveRequests();
     }
-  }, [leaveAdapter, logActivity, refreshLeaveRequests]);
+  }, [leaveAdapter, refreshLeaveRequests]);
 
-  const rejectLeave = useCallback((leaveId: string, _reviewerId: string, remarks: string, actorId: string, actorName: string) => {
+  const rejectLeave = useCallback((leaveId: string, remarks: string) => {
     const req = leaveAdapter.getById(leaveId);
     if (req) {
       const updated: LeaveRequest = {
@@ -124,10 +123,9 @@ export function useAdmin() {
         reason: req.reason ? `${req.reason} (Rejected: ${remarks})` : `Rejected: ${remarks}`
       };
       leaveAdapter.update(leaveId, updated);
-      logActivity(actorId, actorName, 'REJECT_LEAVE', `Rejected leave request for staff ID ${req.staffId} (${req.type})`);
       refreshLeaveRequests();
     }
-  }, [leaveAdapter, logActivity, refreshLeaveRequests]);
+  }, [leaveAdapter, refreshLeaveRequests]);
 
   return {
     users,

@@ -1,3 +1,6 @@
+import { useEffect } from 'react';
+import { isCloud } from '../../../services/cloud';
+import { refreshActivityLog } from '../../../services/adapters/firebaseSync';
 
 import { useAdmin, ActivityLog } from '../hooks/useAdmin';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
@@ -7,7 +10,17 @@ import { Badge } from '../../../components/ui/Badge';
 import { Clock } from 'lucide-react';
 
 export default function ActivityLogPage() {
-  const { logs } = useAdmin();
+  const { logs, refreshLogs } = useAdmin();
+
+  // Other people's actions arrive while you are signed in, so fetch the log again on opening it
+  useEffect(() => {
+    if (!isCloud) return;
+    let active = true;
+    refreshActivityLog()
+      .then(() => active && refreshLogs())
+      .catch((error) => console.error('Could not refresh the activity log:', error));
+    return () => { active = false; };
+  }, [refreshLogs]);
 
   const columns: Column<ActivityLog>[] = [
     {
@@ -46,18 +59,12 @@ export default function ActivityLogPage() {
       accessorKey: 'action',
       sortable: true,
       cell: (item) => {
-        const actionColors: Record<string, 'primary' | 'success' | 'warning' | 'neutral' | 'danger'> = {
-          CREATE_USER: 'success',
-          UPDATE_USER: 'primary',
-          ACTIVATE_USER: 'success',
-          DEACTIVATE_USER: 'neutral',
-          DELETE_USER: 'danger',
-          UPDATE_SETTINGS: 'warning',
-          APPROVE_LEAVE: 'success',
-          REJECT_LEAVE: 'danger'
-        };
+        const tone = /^(DELETE|REJECT)/.test(item.action) ? 'danger'
+          : /^(ADD|CREATE|ACTIVATE|APPROVE)/.test(item.action) ? 'success'
+          : /^(EDIT|UPDATE_USER)/.test(item.action) ? 'primary'
+          : item.action === 'UPDATE_SETTINGS' ? 'warning' : 'neutral';
         return (
-          <Badge variant={actionColors[item.action] || 'neutral'} className="font-mono text-[10px]">
+          <Badge variant={tone} className="font-mono text-[10px]">
             {item.action}
           </Badge>
         );
