@@ -57,7 +57,7 @@ export default function DashboardPage() {
           </div>
           {user.role === 'super_admin' && (
             <div className="flex gap-3 relative z-10 shrink-0">
-              <Button variant="outline" size="sm" className="bg-white/10 hover:bg-white/20 border-white/20 text-white hover:text-white" onClick={() => navigate('/admin/activity-log')}>
+              <Button variant="outline" size="sm" className="bg-white/10 hover:bg-white/20 border-white/20 !text-white" onClick={() => navigate('/admin/activity-log')}>
                 View Audit Log
               </Button>
               <Button variant="primary" size="sm" className="bg-success-600 hover:bg-success-700 text-white shadow-success" onClick={() => navigate('/admin/settings')}>

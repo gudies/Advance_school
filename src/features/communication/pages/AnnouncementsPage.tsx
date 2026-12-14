@@ -129,7 +129,7 @@ export default function AnnouncementsPage() {
               onChange={(e) => setContent(e.target.value)}
               required
             />
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Select
                 label="Priority Level"
                 value={priority}

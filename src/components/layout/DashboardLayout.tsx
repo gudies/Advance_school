@@ -5,12 +5,14 @@ import { ROLE_HOME, ROLE_SECTIONS } from '../../constants/roles';
 import { useUIStore } from '../../stores/uiStore';
 import Sidebar from './Sidebar';
 import Header from './Header';
+import { useIsNarrow } from '../../hooks/useIsNarrow';
 import { ChangePasswordForm } from '../../features/auth/ChangePasswordForm';
 
 export default function DashboardLayout() {
   const { isAuthenticated, user, logout } = useAuthStore();
   const { pathname } = useLocation();
   const { isSidebarOpen } = useUIStore();
+  const isNarrow = useIsNarrow();
 
   if (!isAuthenticated || !user) {
     return <Navigate to="/login" replace />;
@@ -40,14 +42,15 @@ export default function DashboardLayout() {
       <main 
         className="transition-all duration-300 relative"
         style={{ 
-          marginLeft: isSidebarOpen ? 'var(--sidebar-width)' : 'var(--sidebar-collapsed-width)',
+          marginLeft: isNarrow ? 0 : isSidebarOpen ? 'var(--sidebar-width)' : 'var(--sidebar-collapsed-width)',
+          minWidth: 0,
           paddingTop: 'var(--header-height)',
           minHeight: '100vh',
           display: 'flex',
           flexDirection: 'column'
         }}
       >
-        <div className="p-4 sm:p-6 md:p-8 flex-1 max-w-[1600px] w-full mx-auto" style={{ padding: '2rem', flex: 1, maxWidth: '1600px', width: '100%', margin: '0 auto' }}>
+        <div className="!p-4 sm:!p-6 lg:!p-8 flex-1 min-w-0 max-w-[1600px] w-full mx-auto">
           {/* Outlet renders the child route component */}
           <Outlet />
         </div>

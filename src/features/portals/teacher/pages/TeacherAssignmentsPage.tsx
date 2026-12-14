@@ -267,7 +267,7 @@ export default function TeacherAssignmentsPage() {
             required
             placeholder="e.g. Solve Quadratic Equations..."
           />
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Select
               label="Subject"
               value={subject}

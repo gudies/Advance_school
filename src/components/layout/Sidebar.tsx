@@ -5,11 +5,24 @@ import { useUIStore } from '../../stores/uiStore';
 import { ROLE_NAV_ITEMS, NavItem } from '../../constants/roles';
 import { Link, useLocation } from 'react-router-dom';
 import * as Icons from 'lucide-react';
+import { useEffect } from 'react';
+import { useIsNarrow } from '../../hooks/useIsNarrow';
 
 export default function Sidebar() {
   const { user } = useAuthStore();
-  const { isSidebarOpen } = useUIStore();
+  const { isSidebarOpen, setSidebarOpen } = useUIStore();
+  const isNarrow = useIsNarrow();
   const location = useLocation();
+
+  // On a phone the menu gets out of the way once a page is chosen, and after a resize
+  useEffect(() => {
+    setSidebarOpen(!isNarrow);
+  }, [isNarrow, setSidebarOpen]);
+
+  // Tapping a section heading only opens its pages, so the menu stays for that
+  const closeOnPhone = (hasChildren?: boolean) => {
+    if (isNarrow && !hasChildren) setSidebarOpen(false);
+  };
 
   if (!user) return null;
 
@@ -21,9 +34,18 @@ export default function Sidebar() {
   };
 
   return (
+    <>
+    {isNarrow && isSidebarOpen && (
+      <div className="fixed inset-0 bg-slate-900/50 z-[190]" onClick={() => setSidebarOpen(false)} aria-hidden="true" />
+    )}
     <aside 
-      className={`fixed left-0 top-0 h-full bg-surface-primary border-r border-border-secondary transition-all duration-300 z-[200] flex flex-col`}
-      style={{ width: isSidebarOpen ? 'var(--sidebar-width)' : 'var(--sidebar-collapsed-width)' }}
+      className={`fixed left-0 top-0 bg-surface-primary border-r border-border-secondary transition-all duration-300 z-[200] flex flex-col`}
+      style={{
+        width: isSidebarOpen || isNarrow ? 'var(--sidebar-width)' : 'var(--sidebar-collapsed-width)',
+        height: '100dvh',
+        transform: isNarrow && !isSidebarOpen ? 'translateX(-100%)' : 'none',
+        visibility: isNarrow && !isSidebarOpen ? 'hidden' : 'visible',
+      }}
     >
       {/* Brand area */}
       <div className="h-[64px] flex items-center px-4 border-b border-border-secondary shrink-0 overflow-hidden" style={{ height: 'var(--header-height)' }}>
@@ -45,6 +67,7 @@ export default function Sidebar() {
             <div key={item.path}>
               <Link 
                 to={item.path}
+                onClick={() => closeOnPhone(!!item.children)}
                 className={`flex items-center px-3 py-2.5 rounded-md transition-all duration-200 group ${
                   isActive 
                     ? 'bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-400 font-medium' 
@@ -75,6 +98,7 @@ export default function Sidebar() {
                       <Link
                         key={child.path}
                         to={child.path}
+                        onClick={() => closeOnPhone()}
                         className={`flex items-center px-3 py-2 text-sm rounded-md transition-colors ${
                           isChildActive
                             ? 'text-primary-600 font-medium bg-surface-primary'
@@ -105,5 +129,6 @@ export default function Sidebar() {
         </div>
       </div>
     </aside>
+    </>
   );
 }

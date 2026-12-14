@@ -123,7 +123,7 @@ export default function StaffDetailPage() {
         { label: 'Staff Profile' },
       ]}
       action={
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => navigate('/staff')}>
             <ArrowLeft className="h-4 w-4 mr-2" /> Back
           </Button>

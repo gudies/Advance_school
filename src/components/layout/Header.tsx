@@ -3,24 +3,27 @@ import { isCloud } from '../../services/cloud';
 import { useAuthStore } from '../../stores/authStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useConfirmationStore } from '../../stores/confirmationStore';
+import { useIsNarrow } from '../../hooks/useIsNarrow';
 import { Menu, Sun, Moon, LogOut, KeyRound } from 'lucide-react';
 
 export default function Header() {
   const { logout } = useAuthStore();
   const { isSidebarOpen, toggleSidebar, theme, toggleTheme } = useUIStore();
   const { askConfirm } = useConfirmationStore();
+  const isNarrow = useIsNarrow();
 
   return (
     <header 
       className="fixed top-0 right-0 bg-surface-primary/80 backdrop-blur-md border-b border-border-secondary z-[150] flex items-center justify-between px-4 transition-all duration-300"
       style={{ 
         height: 'var(--header-height)',
-        left: isSidebarOpen ? 'var(--sidebar-width)' : 'var(--sidebar-collapsed-width)'
+        left: isNarrow ? 0 : isSidebarOpen ? 'var(--sidebar-width)' : 'var(--sidebar-collapsed-width)'
       }}
     >
       <div className="flex items-center gap-4 flex-1">
         <button 
           onClick={toggleSidebar}
+          aria-label="Menu"
           className="p-2 rounded-md text-secondary hover:bg-surface-tertiary transition-colors"
         >
           <Menu size={20} />

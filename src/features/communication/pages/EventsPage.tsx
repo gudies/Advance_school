@@ -153,7 +153,7 @@ export default function EventsPage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
                 label="Start Date"
                 type="date"
@@ -169,7 +169,7 @@ export default function EventsPage() {
                 required
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Select
                 label="Event Category"
                 value={category}

@@ -526,3 +526,11 @@ button {
 @media (min-width: 641px) {
   .show-mobile-only { display: none !important; }
 }
+
+/* Phones */
+@media screen and (max-width: 640px) {
+  /* Tables scroll sideways; tighter cells show more of each row */
+  main table th, main table td { padding: 0.75rem !important; }
+  /* iPhones zoom the whole page when a box with smaller text is tapped */
+  input:not([type='checkbox']):not([type='radio']), select, textarea { font-size: 16px !important; }
+}

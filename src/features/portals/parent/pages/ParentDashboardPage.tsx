@@ -108,7 +108,7 @@ export default function ParentDashboardPage() {
               <div className="flex gap-3">
                 <Link
                   to="/parent/performance"
-                  className="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg text-xs font-semibold flex items-center gap-2 border border-white/20 transition-all"
+                  className="!text-white px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg text-xs font-semibold flex items-center gap-2 border border-white/20 transition-all"
                 >
                   View Performance <GraduationCap size={14} />
                 </Link>

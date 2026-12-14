@@ -98,7 +98,7 @@ export default function StudentDetailPage() {
         { label: 'Profile' },
       ]}
       action={
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => navigate('/students')}>
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back
@@ -132,7 +132,7 @@ export default function StudentDetailPage() {
       )}
       <div className="grid grid-3 gap-6">
         {/* Left Side: Summary Card */}
-        <div className="md:col-span-1 space-y-6">
+        <div className="min-w-0 md:col-span-1 space-y-6">
           <Card>
             <CardBody className="flex flex-col items-center text-center p-6 space-y-4">
               <div className="w-24 h-24 rounded-full bg-primary-100 text-primary-700 flex-center font-bold text-2xl select-none shadow-sm">
@@ -146,7 +146,7 @@ export default function StudentDetailPage() {
                 <p className="text-xs text-secondary font-light">{student.studentId}</p>
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Badge variant="primary">{student.classLevel}</Badge>
                 <Badge variant={student.status === 'active' || student.status === 'enrolled' ? 'success' : 'neutral'} className="capitalize">
                   {student.status}
@@ -195,7 +195,7 @@ export default function StudentDetailPage() {
         </div>
 
         {/* Right Side: Tab Details Panel */}
-        <div className="md:col-span-2 space-y-6">
+        <div className="min-w-0 md:col-span-2 space-y-6">
           <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
 
           {/* TAB 1: BIO */}

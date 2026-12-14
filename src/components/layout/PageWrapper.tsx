@@ -59,7 +59,7 @@ export const PageWrapper: React.FC<PageWrapperProps> = ({
         </div>
 
         {/* Header Action Button/Component */}
-        {action && <div className="shrink-0 flex items-center">{action}</div>}
+        {action && <div className="max-w-full md:shrink-0 flex flex-wrap items-center gap-2 [&>div]:flex-wrap">{action}</div>}
       </div>
 
       {/* Main Page Content */}

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { NARROW_QUERY } from '../hooks/useIsNarrow';
 
 interface UIStore {
   isSidebarOpen: boolean;
@@ -20,7 +21,8 @@ export const useUIStore = create<UIStore>((set) => {
   }
 
   return {
-    isSidebarOpen: true,
+    // Closed to begin with on a phone, where the menu covers the page
+    isSidebarOpen: !window.matchMedia(NARROW_QUERY).matches,
     theme: initialTheme,
 
     toggleSidebar: () => set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),

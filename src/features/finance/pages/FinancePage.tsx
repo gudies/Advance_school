@@ -216,12 +216,12 @@ export default function FinancePage() {
         <form onSubmit={save} className="space-y-4">
           <Select label="For" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="Choose..." options={choices} />
           <Input label="Description" value={description} onChange={(e) => setDescription(e.target.value)} />
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input label="Amount (GH₵)" type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} />
             <Input label="Date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
           {form !== 'bill' && (
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Select label="Method" value={method} onChange={(e) => setMethod(e.target.value)} options={PAYMENT_METHODS.map((m) => ({ value: m, label: m }))} />
               <Input label="Receipt / reference" value={reference} onChange={(e) => setReference(e.target.value)} />
             </div>

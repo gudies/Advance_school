@@ -188,7 +188,7 @@ export default function MarkAttendancePage() {
         {/* Form and Student list */}
         <form onSubmit={handleSaveAttendance}>
           <Card>
-            <CardHeader className="flex justify-between items-center flex-row">
+            <CardHeader className="flex flex-row flex-wrap gap-3 justify-between items-center">
               <CardTitle className="flex items-center gap-2">
                 <CalendarRange className="text-primary-500" size={18} />
                 Student Roll Call register — {selectedClass}

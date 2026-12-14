@@ -162,7 +162,7 @@ export default function StaffRegisterPage() {
               </div>
             </CardBody>
             
-            <CardFooter className="flex justify-between">
+            <CardFooter className="flex flex-wrap gap-3 justify-between">
               <Button type="button" variant="outline" onClick={() => navigate('/staff')}>
                 <ArrowLeft className="h-4 w-4 mr-1.5" /> Cancel
               </Button>

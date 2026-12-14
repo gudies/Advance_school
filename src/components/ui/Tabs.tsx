@@ -46,7 +46,7 @@ export const Tabs: React.FC<TabsProps> = ({
   }
 
   return (
-    <div className={`border-b border-slate-200 dark:border-slate-800 ${className}`}>
+    <div className={`overflow-x-auto border-b border-slate-200 dark:border-slate-800 ${className}`}>
       <nav className="flex space-x-6 -mb-px" aria-label="Tabs">
         {tabs.map((tab) => {
           const isActive = tab.id === activeTab;
@@ -54,7 +54,7 @@ export const Tabs: React.FC<TabsProps> = ({
             <button
               key={tab.id}
               onClick={() => onChange(tab.id)}
-              className={`flex items-center gap-2 py-4 px-1 border-b-2 text-sm font-medium transition-all ${
+              className={`flex shrink-0 whitespace-nowrap items-center gap-2 py-4 px-1 border-b-2 text-sm font-medium transition-all ${
                 isActive
                   ? 'border-primary-600 text-primary-600'
                   : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 dark:hover:text-slate-300'

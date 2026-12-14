@@ -79,7 +79,7 @@ export default function GradeEntryPage() {
         {/* Grade Entry Form */}
         <form onSubmit={handleSaveGrades}>
           <Card>
-            <CardHeader className="flex justify-between items-center flex-row">
+            <CardHeader className="flex flex-row flex-wrap gap-3 justify-between items-center">
               <CardTitle className="flex items-center gap-2">
                 <ClipboardList className="text-primary-500" size={18} />
                 Student Grade Register — {selectedSubject} ({selectedClass})

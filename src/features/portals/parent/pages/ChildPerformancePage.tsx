@@ -123,7 +123,7 @@ interface ChildPerformanceRecord {
             {/* Left - Grid of classes/grades list */}
             <div className="lg:col-span-2 space-y-6">
               <Card>
-                <CardHeader className="flex justify-between items-center flex-row">
+                <CardHeader className="flex flex-row flex-wrap gap-3 justify-between items-center">
                   <CardTitle className="flex items-center gap-2">
                     <Award className="text-primary-500" size={18} />
                     Grades & Assessment Results
